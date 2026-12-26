@@ -1,130 +1,83 @@
+import { HeartIcon as HeartOutline, PlusIcon } from "@heroicons/react/24/outline";
+import { HeartIcon as HeartSolid, StarIcon } from "@heroicons/react/24/solid";
 import { Link } from "react-router-dom";
 import { useCart } from "../contexts/CartContext";
 import { useWishlist } from "../contexts/WishlistContext";
-import toast from "react-hot-toast"; 
-import { PlusIcon, HeartIcon as HeartOutline, CheckBadgeIcon, BoltIcon } from "@heroicons/react/24/outline";
-import { HeartIcon as HeartSolid, StarIcon } from "@heroicons/react/24/solid";
+import Price from "./Price";
+import ProductImage from "./ProductImage";
 
-const ProductCard = ({ product, reviews = [] }) => {
-  const { addToCart } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
-
-
-  if (!product || !product.id) return null;
-
-  const isFavorite = isInWishlist(product.id);
-  const totalReviewsCount = reviews.length;
-  const realTotalPoints = reviews.reduce((acc, rev) => acc + Number(rev.rating), 0);
-  const averageRating = totalReviewsCount > 0 ? (realTotalPoints / totalReviewsCount).toFixed(1) : "0.0";
-
-  const handleAddToCart = (e) => {
-    e.preventDefault();
-    e.stopPropagation(); 
-    addToCart(product);
-    
-    toast.success(`${product.name} sepete eklendi!`, {
-      duration: 2000,
-      position: 'bottom-right',
-      style: {
-        borderRadius: '16px',
-        background: '#111',
-        color: '#fff',
-        fontWeight: '600',
-        padding: '12px 24px',
-        fontSize: '13px',
-        border: '1px solid rgba(255,255,255,0.1)'
-      },
-    });
-  };
-
-  const handleToggleFavorite = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleWishlist(product);
-  };
+export default function ProductCard({ product, eager = false }) {
+  const { add } = useCart();
+  const { has, toggle } = useWishlist();
+  const favorite = has(product.id);
+  const soldOut = product.stock <= 0;
 
   return (
-    <div className="group bg-white dark:bg-gray-900 rounded-[2rem] p-3 border border-gray-100 dark:border-gray-800 hover:border-indigo-200 dark:hover:border-indigo-500/50 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.08)] dark:hover:shadow-indigo-500/10 transition-all duration-500 h-full flex flex-col relative overflow-hidden">
-      
-      {/* FAVORİ BUTONU */}
-      <button 
-        onClick={handleToggleFavorite}
-        aria-label="Favorilere Ekle"
-        className="absolute top-6 right-6 z-10 p-2.5 rounded-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-md shadow-sm border border-gray-100 dark:border-gray-700 transition-all active:scale-75 group/heart"
-      >
-        {isFavorite ? (
-          <HeartSolid className="h-5 w-5 text-red-500 animate-pulse" />
-        ) : (
-          <HeartOutline className="h-5 w-5 text-gray-400 group-hover/heart:text-red-400 transition-colors" />
+    <article className="card group relative flex h-full flex-col p-3 transition-shadow hover:shadow-xl hover:shadow-indigo-500/10">
+      <Link to={`/product/${product.id}`} className="relative block aspect-square overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800">
+        <ProductImage
+          src={product.image}
+          alt=""
+          width={400}
+          eager={eager}
+          className={`size-full transition-transform duration-500 group-hover:scale-105 ${soldOut ? "opacity-50 grayscale" : ""}`}
+        />
+        {(soldOut || product.stock <= 5) && (
+          <span className={`absolute bottom-3 left-3 rounded-lg px-2 py-1 text-xs font-bold text-white ${soldOut ? "bg-gray-900" : "bg-amber-700"}`}>
+            {soldOut ? "Tükendi" : `Son ${product.stock} ürün`}
+          </span>
         )}
+      </Link>
+      <button
+        type="button"
+        onClick={() => toggle(product.id)}
+        aria-pressed={favorite}
+        aria-label={favorite ? `${product.name} favorilerden çıkar` : `${product.name} favorilere ekle`}
+        className="absolute top-5 right-5 flex size-11 items-center justify-center rounded-2xl bg-white/90 text-gray-600 shadow-sm backdrop-blur hover:text-red-500 dark:bg-gray-900/90 dark:text-gray-300"
+      >
+        {favorite ? <HeartSolid className="size-5 text-red-500" /> : <HeartOutline className="size-5" />}
       </button>
 
-      {/* RESİM ALANI */}
-      <Link to={`/product/${product.id}`} aria-label={`${product.name} ürünü incele`} className="relative block overflow-hidden rounded-[1.5rem] bg-gray-50 dark:bg-gray-800 aspect-square">
-        <img
-          src={product.image || "https://via.placeholder.com/400x400"}
-          alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-        />
-        
-        {/* TESLİMAT ROZETİ */}
-        <div className="absolute bottom-3 left-3 flex gap-1.5">
-          <div className="bg-green-700 text-white text-[9px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider flex items-center gap-1 shadow-lg shadow-green-500/20 italic">
-            <BoltIcon className="h-3 w-3" />
-            Anında Teslimat
-          </div>
-        </div>
-      </Link>
-
-      <div className="mt-5 flex flex-col flex-grow px-1">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-widest">
-            {product.category || "Genel"}
-          </span>
-          <div className="flex items-center gap-1 bg-yellow-50 dark:bg-yellow-900/20 px-2 py-0.5 rounded-md border border-yellow-100/50 dark:border-yellow-900/50">
-            <StarIcon className="h-3 w-3 text-yellow-500" />
-            <span className="text-[10px] font-black text-yellow-800">{averageRating}</span>
-            <span className="text-[9px] font-bold text-yellow-800/80 ml-0.5">({totalReviewsCount})</span>
-          </div>
-        </div>
-
-        {/* ÜRÜN İSMİ */}
-        <Link to={`/product/${product.id}`}>
-          <h3 className="text-base font-bold text-gray-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 min-h-[2.5rem]">
-            {product.name}
-          </h3>
-        </Link>
-        
-        {/* GÜVENLİK İBARESİ */}
-        <div className="flex items-center gap-1 mt-2 mb-4">
-          <CheckBadgeIcon className="h-4 w-4 text-blue-500 shadow-sm" />
-          <span className="text-[10px] text-gray-700 dark:text-gray-400 font-bold italic">Onaylı Nova Satıcısı</span>
-        </div>
-        
-        {/* ALT KISIM: FİYAT VE BUTON */}
-        <div className="mt-auto pt-4 border-t border-gray-50 dark:border-gray-800 flex justify-between items-center">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1 mb-0.5">
-              <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-black px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 rounded italic shadow-sm shadow-indigo-100 dark:shadow-none">
-                +%2 Bonus
-              </span>
-            </div>
-            <span className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
-              {(Number(product.price) || 0).toLocaleString('tr-TR')} TL
+      <div className="flex grow flex-col px-1 pt-4">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="eyebrow">{product.category}</span>
+          {product.ratingCount > 0 && (
+            <span className="flex items-center gap-1 text-xs font-bold text-gray-700 dark:text-gray-300">
+              <StarIcon className="size-3.5 text-amber-400" />
+              {(product.ratingSum / product.ratingCount).toFixed(1)}
+              <span className="muted font-medium">({product.ratingCount})</span>
             </span>
-          </div>
-          
+          )}
+        </div>
+        <Link to={`/product/${product.id}`}>
+          <h3 className="line-clamp-2 min-h-12 leading-6 font-bold text-gray-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">{product.name}</h3>
+        </Link>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <Price product={product} />
           <button
-            onClick={handleAddToCart}
-            className="bg-gray-900 dark:bg-indigo-600 text-white p-3.5 rounded-xl hover:bg-indigo-600 dark:hover:bg-indigo-500 active:scale-90 transition-all shadow-lg shadow-gray-200 dark:shadow-none"
-            title="Sepete Ekle"
+            type="button"
+            onClick={() => add(product)}
+            disabled={soldOut}
+            aria-label={`${product.name} sepete ekle`}
+            className="btn btn-dark size-11 shrink-0 p-0"
           >
-            <PlusIcon className="h-5 w-5 stroke-[3]" />
+            <PlusIcon className="size-5 stroke-[2.5]" />
           </button>
         </div>
       </div>
+    </article>
+  );
+}
+
+export function ProductCardSkeleton() {
+  return (
+    <div className="card animate-pulse p-3" aria-hidden="true">
+      <div className="aspect-square rounded-2xl bg-gray-200 dark:bg-gray-800" />
+      <div className="space-y-3 px-1 pt-5 pb-2">
+        <div className="h-3 w-1/3 rounded bg-gray-200 dark:bg-gray-800" />
+        <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-gray-800" />
+        <div className="h-6 w-1/2 rounded bg-gray-200 dark:bg-gray-800" />
+      </div>
     </div>
   );
-};
-
-export default ProductCard;
+}

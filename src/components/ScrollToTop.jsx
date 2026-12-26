@@ -1,24 +1,19 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
-const ScrollToTop = () => {
+export default function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  const navigation = useNavigationType();
 
   useEffect(() => {
     if (hash) {
-      // Wait for DOM to render then scroll to element
-      setTimeout(() => {
-        const element = document.querySelector(hash);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 100);
-    } else {
-      window.scrollTo(0, 0);
+      const timer = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 100);
+      return () => clearTimeout(timer);
     }
-  }, [pathname, hash]);
+    // Geri tuşunda tarayıcının hatırladığı konum korunur.
+    if (navigation !== "POP") window.scrollTo(0, 0);
+    return undefined;
+  }, [pathname, hash, navigation]);
 
   return null;
-};
-
-export default ScrollToTop;
+}

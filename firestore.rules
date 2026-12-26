@@ -1,0 +1,111 @@
+rules_version = '2';
+
+// Para, stok, sipariş ve puan yalnızca sunucuda (/api) değişir.
+// İstemci bu kurallarla sadece kendi sepetini, kendi sohbetini ve herkese açık vitrini görür.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSelf(uid);
+    }
+
+    match /products/{id} {
+      function validProduct() {
+        let p = request.resource.data;
+        return p.keys().hasAll(['name', 'category', 'price', 'stock', 'image'])
+          && p.keys().hasOnly(['name', 'category', 'price', 'stock', 'image', 'description', 'ratingSum', 'ratingCount'])
+          && text(p.name, 2, 120)
+          && text(p.category, 2, 40)
+          && p.price is number && p.price > 0 && p.price <= 10000000
+          && p.stock is int && p.stock >= 0 && p.stock <= 100000
+          && text(p.image, 9, 1000) && p.image.matches('https://.*')
+          && text(p.get('description', ''), 0, 2000);
+      }
+      allow get: if true;
+      // Vitrin listesi /api/catalog'dan önbellekli gelir.
+      allow list: if isAdmin();
+      allow create: if isAdmin() && validProduct()
+        && !request.resource.data.keys().hasAny(['ratingSum', 'ratingCount']);
+      allow update: if isAdmin() && validProduct()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ratingSum', 'ratingCount']);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/campaign {
+      allow get: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['active', 'title', 'description', 'percent', 'category', 'endsAt'])
+        && request.resource.data.active is bool
+        && text(request.resource.data.title, 2, 80)
+        && text(request.resource.data.description, 0, 200)
+        && request.resource.data.percent is int
+        && request.resource.data.percent >= 1 && request.resource.data.percent <= 90
+        && (request.resource.data.category == null || text(request.resource.data.category, 2, 40))
+        && request.resource.data.endsAt is timestamp;
+    }
+
+    match /reviews/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+    }
+
+    match /orders/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /users/{uid} {
+      allow get: if isSelf(uid) || isAdmin();
+    }
+
+    match /carts/{uid} {
+      allow get, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is map
+        && request.resource.data.items.size() <= 30;
+    }
+
+    match /chats/{uid} {
+      allow get: if isSelf(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSelf(uid) && fromCustomer();
+      allow update: if isAdmin()
+        || (isSelf(uid) && fromCustomer() && request.time > resource.data.lastAt + duration.value(1, 's'));
+      allow delete: if isAdmin();
+
+      // Müşteri yazınca sohbet yeniden "open" olur; durumu kendisi kapatamaz.
+      function fromCustomer() {
+        let chat = request.resource.data;
+        return chat.keys().hasOnly(['userEmail', 'status', 'lastText', 'lastSender', 'lastAt'])
+          && chat.userEmail == request.auth.token.email
+          && chat.status == 'open'
+          && chat.lastSender == 'user'
+          && chat.lastAt == request.time
+          && text(chat.lastText, 1, 1000);
+      }
+
+      match /messages/{id} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow create: if request.resource.data.keys().hasOnly(['text', 'sender', 'createdAt'])
+          && text(request.resource.data.text, 1, 1000)
+          && request.resource.data.createdAt == request.time
+          && ((isSelf(uid) && request.resource.data.sender == 'user'
+                && getAfter(/databases/$(database)/documents/chats/$(uid)).data.lastAt == request.time)
+              || (isAdmin() && request.resource.data.sender == 'admin'));
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}

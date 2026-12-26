@@ -1,28 +1,22 @@
-# Bağımlılıklar
 node_modules/
-
-# Ortam değişkenleri (GİZLİ — GitHub'a yüklenmez)
-.env
-.env.local
-.env.production
-.env.development
-..env
-
-# Build çıktıları
 dist/
-build/
+coverage/
 
-# IDE & Editör
+# Gizli değerler
+.env
+.env.*
+!.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Firebase emülatörü
+.firebase/
+*-debug.log
+
+.vercel/
 .vscode/
 .idea/
-*.swp
-*.swo
-
-# İşletim sistemi
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Log dosyaları
 *.log
-npm-debug.log*

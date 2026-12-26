@@ -1,4 +1,8 @@
 User-agent: *
-Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /checkout
+Disallow: /orders
+Disallow: /profile
 
-Sitemap: https://novamarket.vercel.app/sitemap.xml
+Sitemap: https://nova-market-jet.vercel.app/sitemap.xml

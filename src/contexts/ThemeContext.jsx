@@ -1,38 +1,26 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 
-const ThemeContext = createContext();
-
+const ThemeContext = createContext(null);
 export const useTheme = () => useContext(ThemeContext);
 
-export const ThemeProvider = ({ children }) => {
-  // Sistem temasını kontrol et ve başlangıç temasını belirle
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme) {
-      return savedTheme === "dark";
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+export function ThemeProvider({ children }) {
+  // Başlangıç değerini public/theme.js ilk boyamadan önce koyar.
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
 
-  useEffect(() => {
-    // HTML elementine dark sınıfını ekle veya çıkar
-    const root = window.document.documentElement;
-    if (isDarkMode) {
-      root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  }, [isDarkMode]);
-
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-  };
-
-  return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
+  const value = useMemo(
+    () => ({
+      isDark,
+      toggle() {
+        document.documentElement.classList.toggle("dark", !isDark);
+        try {
+          localStorage.setItem("theme", isDark ? "light" : "dark");
+        } catch {
+          // Tercih kaydedilemezse yalnız bu oturumda geçerli olur.
+        }
+        setIsDark(!isDark);
+      },
+    }),
+    [isDark],
   );
-};
+  return <ThemeContext value={value}>{children}</ThemeContext>;
+}

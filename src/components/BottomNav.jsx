@@ -1,45 +1,32 @@
-import { Link, useLocation } from "react-router-dom";
-import { 
-  HomeIcon, 
-  ShoppingBagIcon, 
-  HeartIcon, 
-  UserIcon,
-  Squares2X2Icon 
-} from "@heroicons/react/24/outline";
+import { ClipboardDocumentListIcon, HeartIcon, HomeIcon, UserIcon } from "@heroicons/react/24/outline";
+import { NavLink } from "react-router-dom";
 
-const BottomNav = () => {
-  const location = useLocation();
-  
-  // Hangi sayfadaysak o ikonun rengini indigo yapalım
-  const isActive = (path) => location.pathname === path;
+const LINKS = [
+  { to: "/", label: "Mağaza", icon: HomeIcon },
+  { to: "/favorites", label: "Favoriler", icon: HeartIcon },
+  { to: "/orders", label: "Siparişler", icon: ClipboardDocumentListIcon },
+  { to: "/profile", label: "Profil", icon: UserIcon },
+];
 
+export default function BottomNav() {
   return (
-    <div className="md:hidden fixed bottom-6 left-6 right-6 z-50">
-      <div className="bg-gray-900/95 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.3)] flex justify-around items-center">
-        
-        <Link to="/" aria-label="Anasayfa" className="relative p-2">
-          <HomeIcon className={`h-6 w-6 transition-all ${isActive('/') ? 'text-indigo-400 scale-110' : 'text-gray-400'}`} />
-          {isActive('/') && <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-indigo-400 rounded-full"></div>}
-        </Link>
-
-        <Link to="/orders" aria-label="Siparişlerim" className="relative p-2">
-          <ShoppingBagIcon className={`h-6 w-6 transition-all ${isActive('/orders') ? 'text-indigo-400 scale-110' : 'text-gray-400'}`} />
-          {isActive('/orders') && <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-indigo-400 rounded-full"></div>}
-        </Link>
-
-        <Link to="/favorites" aria-label="Favorilerim" className="relative p-2">
-          <HeartIcon className={`h-6 w-6 transition-all ${isActive('/favorites') ? 'text-indigo-400 scale-110' : 'text-gray-400'}`} />
-          {isActive('/favorites') && <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-indigo-400 rounded-full"></div>}
-        </Link>
-
-        <Link to="/profile" aria-label="Profilim" className="relative p-2">
-          <UserIcon className={`h-6 w-6 transition-all ${isActive('/profile') ? 'text-indigo-400 scale-110' : 'text-gray-400'}`} />
-          {isActive('/profile') && <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-indigo-400 rounded-full"></div>}
-        </Link>
-
-      </div>
-    </div>
+    <nav
+      aria-label="Alt menü"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden dark:border-gray-800 dark:bg-gray-950/95"
+    >
+      {LINKS.map(({ to, label, icon: Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={to === "/"}
+          className={({ isActive }) =>
+            `flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${isActive ? "text-indigo-600 dark:text-indigo-400" : "muted"}`
+          }
+        >
+          <Icon className="size-6" />
+          {label}
+        </NavLink>
+      ))}
+    </nav>
   );
-};
-
-export default BottomNav;
+}

@@ -1,0 +1,152 @@
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { nextStatuses } from "../shared/orders.js";
+import { MAX_LINES, MAX_QUANTITY, quote, roundMoney } from "../shared/pricing.js";
+import { checkAddress } from "../shared/validation.js";
+import { toCampaign, toProduct } from "./catalog.js";
+import { ApiError } from "./errors.js";
+
+export const DAILY_ORDER_LIMIT = 10;
+const ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+function readLines(input) {
+  if (!Array.isArray(input) || input.length === 0) throw new ApiError(400, "empty_cart", "Sepetin boş.");
+  if (input.length > MAX_LINES) throw new ApiError(400, "cart_too_long", `Bir siparişte en fazla ${MAX_LINES} farklı ürün olabilir.`);
+  const lines = new Map();
+  for (const line of input) {
+    const { id, quantity } = line ?? {};
+    if (typeof id !== "string" || !ID.test(id) || lines.has(id)) throw new ApiError(400, "bad_cart", "Sepet okunamadı.");
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      throw new ApiError(400, "bad_quantity", `Bir üründen en fazla ${MAX_QUANTITY} adet alınabilir.`);
+    }
+    lines.set(id, quantity);
+  }
+  return lines;
+}
+
+/**
+ * Siparişi tek işlemde yazar: fiyat, stok, bonus bakiyesi ve günlük sınır sunucuda okunur.
+ * `requestId` belge kimliğinin parçasıdır; aynı istek iki kez gelirse ikinci sipariş oluşmaz.
+ */
+export async function createOrder(db, user, body, now = Date.now()) {
+  const lines = readLines(body.items);
+  if (typeof body.requestId !== "string" || !ID.test(body.requestId)) {
+    throw new ApiError(400, "bad_request_id", "İstek okunamadı.");
+  }
+  const { address, errors, ok } = checkAddress(body.address);
+  if (!ok) throw new ApiError(400, "bad_address", "Teslimat bilgilerini kontrol et.", errors);
+
+  const orderRef = db.doc(`orders/${user.uid}_${body.requestId}`);
+  const userRef = db.doc(`users/${user.uid}`);
+  const cartRef = db.doc(`carts/${user.uid}`);
+  const productRefs = [...lines.keys()].map((id) => db.doc(`products/${id}`));
+  const day = new Date(now).toISOString().slice(0, 10);
+
+  return db.runTransaction(async (tx) => {
+    const [order, account, campaignDoc, ...productDocs] = await tx.getAll(
+      orderRef, userRef, db.doc("settings/campaign"), ...productRefs,
+    );
+    if (order.exists) return { id: order.id, total: order.get("total"), repeated: true };
+
+    const products = productDocs.map((snapshot) => {
+      if (!snapshot.exists) throw new ApiError(409, "product_gone", "Sepetindeki bir ürün artık satışta değil.", { id: snapshot.id });
+      const product = toProduct(snapshot);
+      if (product.stock < lines.get(product.id)) {
+        throw new ApiError(
+          409, "out_of_stock",
+          product.stock > 0 ? `${product.name} için ${product.stock} adet kaldı.` : `${product.name} tükendi.`,
+          { id: product.id, stock: product.stock },
+        );
+      }
+      return product;
+    });
+
+    const placed = account.get("orderDay") === day ? account.get("orderCount") ?? 0 : 0;
+    if (placed >= DAILY_ORDER_LIMIT) throw new ApiError(429, "daily_limit", "Bugünlük sipariş sınırına ulaştın.");
+
+    const balance = account.get("walletBalance") ?? 0;
+    const result = quote(
+      products.map((product) => ({ product, quantity: lines.get(product.id) })),
+      { campaign: toCampaign(campaignDoc), balance, useBonus: body.useBonus === true, now },
+    );
+    if (typeof body.expectedTotal === "number" && Math.abs(body.expectedTotal - result.total) >= 0.01) {
+      throw new ApiError(409, "price_changed", "Fiyatlar güncellendi. Yeni tutarı kontrol edip yeniden onayla.", { total: result.total });
+    }
+
+    const at = Timestamp.fromMillis(now);
+    tx.create(orderRef, {
+      userId: user.uid,
+      userEmail: user.email,
+      items: result.items.map(({ product, quantity, price }) => ({
+        id: product.id, name: product.name, image: product.image, category: product.category,
+        listPrice: product.price, price, quantity,
+      })),
+      productIds: products.map((product) => product.id),
+      goods: result.goods,
+      shipping: result.shipping,
+      bonusUsed: result.bonusUsed,
+      bonusEarned: result.bonusEarned,
+      total: result.total,
+      address,
+      status: "received",
+      history: [{ status: "received", at }],
+      createdAt: at,
+      updatedAt: at,
+    });
+    for (const product of products) {
+      tx.update(db.doc(`products/${product.id}`), { stock: FieldValue.increment(-lines.get(product.id)) });
+    }
+    tx.set(userRef, {
+      email: user.email,
+      walletBalance: roundMoney(balance - result.bonusUsed),
+      orderDay: day,
+      orderCount: placed + 1,
+    }, { merge: true });
+    tx.delete(cartRef);
+    return { id: orderRef.id, total: result.total, repeated: false };
+  });
+}
+
+/** Durum değişikliği. Teslimde bonus yatar; iptalde stok ve kullanılan bonus geri döner. */
+export async function changeOrderStatus(db, user, body, now = Date.now()) {
+  const { orderId, status } = body;
+  if (typeof orderId !== "string" || !/^[A-Za-z0-9_-]{8,200}$/.test(orderId)) {
+    throw new ApiError(400, "bad_order", "Sipariş okunamadı.");
+  }
+  const admin = await user.isAdmin();
+  const orderRef = db.doc(`orders/${orderId}`);
+
+  return db.runTransaction(async (tx) => {
+    const order = await tx.get(orderRef);
+    // Başkasının siparişi ile olmayan sipariş ayırt edilemez.
+    if (!order.exists || (!admin && order.get("userId") !== user.uid)) {
+      throw new ApiError(404, "order_not_found", "Sipariş bulunamadı.");
+    }
+    const data = order.data();
+    if (data.status === status) return { id: order.id, status };
+    if (!nextStatuses(data.status, admin).includes(status)) {
+      throw new ApiError(409, "bad_transition", "Bu sipariş artık bu duruma geçirilemez.");
+    }
+
+    const accountRef = db.doc(`users/${data.userId}`);
+    let restock = [];
+    if (status === "cancelled") {
+      const refs = data.items.map((item) => db.doc(`products/${item.id}`));
+      const snapshots = await tx.getAll(...refs);
+      restock = snapshots.flatMap((snapshot, index) => (snapshot.exists ? [[refs[index], data.items[index].quantity]] : []));
+    }
+
+    const at = Timestamp.fromMillis(now);
+    tx.update(orderRef, { status, updatedAt: at, history: [...(data.history ?? []), { status, at }] });
+    for (const [ref, quantity] of restock) tx.update(ref, { stock: FieldValue.increment(quantity) });
+    if (status === "delivered") {
+      tx.set(accountRef, {
+        walletBalance: FieldValue.increment(data.bonusEarned),
+        totalSpent: FieldValue.increment(data.total),
+        deliveredCount: FieldValue.increment(1),
+      }, { merge: true });
+    } else if (status === "cancelled" && data.bonusUsed > 0) {
+      tx.set(accountRef, { walletBalance: FieldValue.increment(data.bonusUsed) }, { merge: true });
+    }
+    return { id: order.id, status };
+  });
+}

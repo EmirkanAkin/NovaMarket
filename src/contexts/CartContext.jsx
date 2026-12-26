@@ -1,107 +1,126 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { db } from "../firebase/firebase";
-import {
-  doc,
-  getDoc,
-  setDoc,
-  onSnapshot,
-} from "firebase/firestore";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import { MAX_QUANTITY, quote } from "../../shared/pricing";
+import { readStored, store } from "../lib/storage";
 import { useAuth } from "./AuthContext";
+import { useCatalog } from "./CatalogContext";
 
-const CartContext = createContext();
-
+const CartContext = createContext(null);
 export const useCart = () => useContext(CartContext);
 
-export const CartProvider = ({ children }) => {
-  const { currentUser } = useAuth();
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+const loadRemote = () => import("../firebase/account");
+const GUEST_KEY = "nova_guest_cart";
+const limitFor = (product) => Math.min(MAX_QUANTITY, product.stock);
 
-  // --- Otomatik Hesaplamalar ---
-  const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const cartTotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+/**
+ * Sepet yalnız "ürün → adet" tutar; ad ve fiyat her zaman katalogdan gelir.
+ * Misafir sepeti cihazda durur ve giriş yapınca hesaba eklenir.
+ */
+export function CartProvider({ children }) {
+  const { user, loading: authLoading } = useAuth();
+  const { byId, campaign, status } = useCatalog();
+  const uid = user?.uid;
+  const [guest, setGuest] = useState(() => readStored(GUEST_KEY, {}));
+  const [remote, setRemote] = useState({ uid: null, items: {} });
 
   useEffect(() => {
-    if (!currentUser) {
-      setCartItems([]);
-      setLoading(false);
-      return;
-    }
-
-    const cartRef = doc(db, "carts", currentUser.uid);
-    const unsubscribe = onSnapshot(cartRef, (docSnap) => {
-      if (docSnap.exists()) {
-        setCartItems(docSnap.data().items || []);
-      } else {
-        setCartItems([]);
+    if (!uid) return undefined;
+    let active = true;
+    let stop = () => {};
+    const onError = (error) => {
+      console.error("Sepet okunamadı", error);
+      if (active) setRemote({ uid, items: {} });
+    };
+    loadRemote().then(({ mergeCart, watchCart }) => {
+      if (!active) return;
+      const pending = readStored(GUEST_KEY, {});
+      if (Object.keys(pending).length) {
+        store(GUEST_KEY, undefined);
+        mergeCart(uid, pending).catch((error) => console.error("Misafir sepeti aktarılamadı", error));
       }
-      setLoading(false);
-    });
+      setGuest({});
+      stop = watchCart(uid, (items) => setRemote({ uid, items }), onError);
+    }, onError);
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [uid]);
 
-    return unsubscribe;
-  }, [currentUser]);
+  const ready = status !== "loading" && !authLoading && (!uid || remote.uid === uid);
+  const items = useMemo(() => {
+    if (!uid) return guest;
+    return remote.uid === uid ? remote.items : {};
+  }, [uid, guest, remote]);
 
-  const addToCart = async (product) => {
-    if (!currentUser) {
-      alert("Sepete ürün eklemek için giriş yapmalısınız!");
-      return;
-    }
-
-    const cartRef = doc(db, "carts", currentUser.uid);
-    const existingIndex = cartItems.findIndex((item) => item.id === product.id);
-    let newItems;
-
-    if (existingIndex !== -1) {
-      newItems = [...cartItems];
-      newItems[existingIndex].quantity += 1;
-    } else {
-      newItems = [...cartItems, { ...product, quantity: 1 }];
-    }
-
-    await setDoc(cartRef, { items: newItems }, { merge: true });
-  };
-
-  // --- GÜNCELLENDİ: Adet Değiştirme Mantığı ---
-  const updateQuantity = async (productId, amount) => {
-    if (!currentUser) return;
-    
-    const newItems = cartItems.map((item) => {
-      if (item.id === productId) {
-        // En az 1 adet kalmasını sağlıyoruz
-        const updatedQty = Math.max(1, item.quantity + amount);
-        return { ...item, quantity: updatedQty };
+  const write = useCallback(
+    async (id, quantity) => {
+      if (!uid) {
+        setGuest((previous) => {
+          const next = { ...previous };
+          if (quantity) next[id] = quantity;
+          else delete next[id];
+          store(GUEST_KEY, next);
+          return next;
+        });
+        return true;
       }
-      return item;
-    });
+      try {
+        await (await loadRemote()).writeCartLine(uid, id, quantity);
+        return true;
+      } catch (error) {
+        console.error(error);
+        toast.error("Sepet güncellenemedi. Bağlantını kontrol et.");
+        return false;
+      }
+    },
+    [uid],
+  );
 
-    const cartRef = doc(db, "carts", currentUser.uid);
-    await setDoc(cartRef, { items: newItems }, { merge: true });
-  };
+  const value = useMemo(() => {
+    const lines = Object.entries(items)
+      .filter(([id]) => byId.has(id))
+      .map(([id, saved]) => {
+        const product = byId.get(id);
+        return { product, quantity: Math.max(1, Math.min(Math.trunc(saved) || 1, limitFor(product) || 1)), available: product.stock > 0 };
+      })
+      .sort((a, b) => a.product.name.localeCompare(b.product.name, "tr"));
+    const sellable = lines.filter((line) => line.available);
 
-  const removeFromCart = async (productId) => {
-    if (!currentUser) return;
-    const cartRef = doc(db, "carts", currentUser.uid);
-    const updatedItems = cartItems.filter((item) => item.id !== productId);
-    await setDoc(cartRef, { items: updatedItems }, { merge: true });
-  };
+    const setQuantity = (product, quantity) => {
+      const limit = limitFor(product);
+      if (quantity > limit) {
+        toast.error(limit < MAX_QUANTITY ? `Stokta ${limit} adet var.` : `Bir üründen en fazla ${MAX_QUANTITY} adet alınabilir.`);
+        return Promise.resolve(false);
+      }
+      return write(product.id, Math.max(quantity, 0));
+    };
 
-  const clearCart = async (orderSuccess = false) => {
-    if (!currentUser) return;
-    const cartRef = doc(db, "carts", currentUser.uid);
-    await setDoc(cartRef, { items: [] }, { merge: true });
-    if(orderSuccess) alert("Siparişin alındı kanka, yola çıkıyor! 🚀");
-  };
+    return {
+      ready,
+      lines,
+      sellable,
+      count: sellable.reduce((sum, line) => sum + line.quantity, 0),
+      summary: quote(sellable, { campaign }),
+      setQuantity,
+      remove: (product) => write(product.id, 0),
+      async add(product) {
+        if (product.stock <= 0) {
+          toast.error("Bu ürün tükendi.");
+          return;
+        }
+        const current = lines.find((line) => line.product.id === product.id)?.quantity ?? 0;
+        if (await setQuantity(product, current + 1)) toast.success(`${product.name} sepete eklendi.`);
+      },
+      async clear() {
+        if (uid) await (await loadRemote()).clearCart(uid);
+        else {
+          store(GUEST_KEY, undefined);
+          setGuest({});
+        }
+      },
+    };
+  }, [items, byId, campaign, ready, uid, write]);
 
-  const value = {
-    cartItems,
-    totalItems,
-    cartTotal,
-    loading,
-    addToCart,
-    updateQuantity, // Bu artık doğrudan +/- butonlarına bağlanabilir
-    removeFromCart,
-    clearCart,
-  };
-
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-};
+  return <CartContext value={value}>{children}</CartContext>;
+}

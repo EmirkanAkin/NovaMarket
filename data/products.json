@@ -1,0 +1,569 @@
+[
+  {
+    "id": "macbook-pro-14-m3",
+    "name": "MacBook Pro 14\" M3",
+    "category": "Bilgisayar",
+    "price": 72000,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=800&auto=format&fit=crop",
+    "description": "Apple M3 çip, 8 çekirdekli CPU ve 10 çekirdekli GPU, 8 GB birleşik bellek, 512 GB SSD."
+  },
+  {
+    "id": "macbook-air-13-m3",
+    "name": "MacBook Air 13\" M3",
+    "category": "Bilgisayar",
+    "price": 48500,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?q=80&w=800&auto=format&fit=crop",
+    "description": "Apple M3 çip, 8 GB birleşik bellek, 256 GB SSD. Fansız gövde, 18 saate kadar pil ömrü."
+  },
+  {
+    "id": "lenovo-legion-pro-5",
+    "name": "Lenovo Legion Pro 5",
+    "category": "Bilgisayar",
+    "price": 52000,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop",
+    "description": "Ryzen 7 7745HX, GeForce RTX 4070, 32 GB RAM, 1 TB SSD. 16 inç 2.5K ekran."
+  },
+  {
+    "id": "msi-katana-15",
+    "name": "MSI Katana 15",
+    "category": "Bilgisayar",
+    "price": 38000,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?q=80&w=800&auto=format&fit=crop",
+    "description": "Core i7-12650H, GeForce RTX 4050, 16 GB RAM, 1 TB SSD. 15.6 inç 144 Hz ekran."
+  },
+  {
+    "id": "asus-rog-strix-g16",
+    "name": "Asus ROG Strix G16",
+    "category": "Bilgisayar",
+    "price": 45000,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop",
+    "description": "Core i7-13650HX, GeForce RTX 4060, 16 GB RAM, 512 GB SSD. 16 inç oyuncu dizüstü."
+  },
+  {
+    "id": "dell-xps-15",
+    "name": "Dell XPS 15",
+    "category": "Bilgisayar",
+    "price": 65000,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?q=80&w=800&auto=format&fit=crop",
+    "description": "Core i7-13700H, Intel Arc A370M, 16 GB RAM, 1 TB SSD. 3.5K OLED dokunmatik ekran."
+  },
+  {
+    "id": "hp-omen-16",
+    "name": "HP Omen 16",
+    "category": "Bilgisayar",
+    "price": 49900,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?q=80&w=800&auto=format&fit=crop",
+    "description": "Ryzen 7 7840HS, GeForce RTX 4060, 16 GB RAM, 1 TB SSD. 16.1 inç 165 Hz ekran."
+  },
+  {
+    "id": "acer-predator-helios-neo-16",
+    "name": "Acer Predator Helios Neo 16",
+    "category": "Bilgisayar",
+    "price": 54500,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop",
+    "description": "Core i7-13700HX, GeForce RTX 4060, 16 GB RAM, 1 TB SSD. 16 inç 165 Hz ekran."
+  },
+  {
+    "id": "razer-blade-14",
+    "name": "Razer Blade 14",
+    "category": "Bilgisayar",
+    "price": 89000,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1629131726692-1accd0c53ce0?q=80&w=800&auto=format&fit=crop",
+    "description": "Ryzen 9 7940HS, GeForce RTX 4070, 16 GB RAM, 1 TB SSD. İnce alüminyum gövde."
+  },
+  {
+    "id": "dell-alienware-aurora-r16",
+    "name": "Dell Alienware Aurora R16",
+    "category": "Bilgisayar",
+    "price": 78000,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?q=80&w=800&auto=format&fit=crop",
+    "description": "Core i7-14700KF, GeForce RTX 4070 SUPER, 32 GB RAM, 1 TB SSD masaüstü oyun bilgisayarı."
+  },
+  {
+    "id": "nova-tower-rtx-4070",
+    "name": "Nova Tower RTX 4070",
+    "category": "Bilgisayar",
+    "price": 62500,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=800&auto=format&fit=crop",
+    "description": "Ryzen 7 7700, GeForce RTX 4070, 32 GB DDR5, 1 TB NVMe SSD. Sıvı soğutmalı masaüstü."
+  },
+  {
+    "id": "iphone-15-pro-max",
+    "name": "iPhone 15 Pro Max",
+    "category": "Akıllı Telefon",
+    "price": 85000,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?q=80&w=800&auto=format&fit=crop",
+    "description": "A17 Pro çip, titanyum gövde, 48 MP ana kamera, 256 GB depolama, USB-C."
+  },
+  {
+    "id": "iphone-15",
+    "name": "iPhone 15",
+    "category": "Akıllı Telefon",
+    "price": 54000,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=800&auto=format&fit=crop",
+    "description": "A16 Bionic çip, 48 MP ana kamera, Dynamic Island, 128 GB depolama, USB-C."
+  },
+  {
+    "id": "iphone-13",
+    "name": "iPhone 13",
+    "category": "Akıllı Telefon",
+    "price": 37900,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?q=80&w=800&auto=format&fit=crop",
+    "description": "A15 Bionic çip, 6.1 inç OLED ekran, çift 12 MP kamera, 128 GB depolama."
+  },
+  {
+    "id": "samsung-galaxy-s24-ultra",
+    "name": "Samsung Galaxy S24 Ultra",
+    "category": "Akıllı Telefon",
+    "price": 75000,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?q=80&w=800&auto=format&fit=crop",
+    "description": "Snapdragon 8 Gen 3, titanyum çerçeve, 200 MP kamera, S Pen, 512 GB depolama."
+  },
+  {
+    "id": "samsung-galaxy-s24",
+    "name": "Samsung Galaxy S24",
+    "category": "Akıllı Telefon",
+    "price": 44500,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?q=80&w=800&auto=format&fit=crop",
+    "description": "6.2 inç 120 Hz AMOLED ekran, 50 MP kamera, Galaxy AI özellikleri, 256 GB depolama."
+  },
+  {
+    "id": "google-pixel-8-pro",
+    "name": "Google Pixel 8 Pro",
+    "category": "Akıllı Telefon",
+    "price": 42000,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=800&auto=format&fit=crop",
+    "description": "Google Tensor G3, 50 MP ana kamera, 6.7 inç 120 Hz OLED ekran, 128 GB depolama."
+  },
+  {
+    "id": "google-pixel-8",
+    "name": "Google Pixel 8",
+    "category": "Akıllı Telefon",
+    "price": 31500,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=800&auto=format&fit=crop",
+    "description": "Google Tensor G3, 6.2 inç 120 Hz OLED ekran, 50 MP ana kamera, 128 GB depolama."
+  },
+  {
+    "id": "xiaomi-14-pro",
+    "name": "Xiaomi 14 Pro",
+    "category": "Akıllı Telefon",
+    "price": 45000,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1546054454-aa26e2b734c7?q=80&w=800&auto=format&fit=crop",
+    "description": "Snapdragon 8 Gen 3, Leica lensler, 120 W hızlı şarj, 256 GB depolama."
+  },
+  {
+    "id": "nothing-phone-2",
+    "name": "Nothing Phone (2)",
+    "category": "Akıllı Telefon",
+    "price": 32000,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1605236453806-6ff36851218e?q=80&w=800&auto=format&fit=crop",
+    "description": "Glyph arayüzü, Snapdragon 8+ Gen 1, çift 50 MP kamera, 256 GB depolama."
+  },
+  {
+    "id": "oneplus-12",
+    "name": "OnePlus 12",
+    "category": "Akıllı Telefon",
+    "price": 41500,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1546054454-aa26e2b734c7?q=80&w=800&auto=format&fit=crop",
+    "description": "Snapdragon 8 Gen 3, 5400 mAh pil, 100 W hızlı şarj, 256 GB depolama."
+  },
+  {
+    "id": "urun-poco-f5",
+    "name": "Poco F5",
+    "category": "Akıllı Telefon",
+    "price": 18900,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=800&auto=format&fit=crop",
+    "description": "Snapdragon 7+ Gen 2, 6.67 inç 120 Hz AMOLED ekran, 67 W hızlı şarj, 256 GB depolama."
+  },
+  {
+    "id": "logitech-g-pro-x-superlight",
+    "name": "Logitech G Pro X Superlight",
+    "category": "Oyuncu Ekipmanı",
+    "price": 4500,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?q=80&w=800&auto=format&fit=crop",
+    "description": "63 gramdan hafif kablosuz oyuncu faresi. HERO 25K sensör, 70 saate kadar pil."
+  },
+  {
+    "id": "razer-deathadder-v3-pro",
+    "name": "Razer DeathAdder V3 Pro",
+    "category": "Oyuncu Ekipmanı",
+    "price": 5400,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?q=80&w=800&auto=format&fit=crop",
+    "description": "63 gram ergonomik kablosuz fare. Focus Pro 30K sensör, 90 saate kadar pil."
+  },
+  {
+    "id": "glorious-model-o-wireless",
+    "name": "Glorious Model O Wireless",
+    "category": "Oyuncu Ekipmanı",
+    "price": 2900,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?q=80&w=800&auto=format&fit=crop",
+    "description": "69 gram delikli gövdeli kablosuz fare. BAMF sensör, 71 saate kadar pil."
+  },
+  {
+    "id": "razer-blackwidow-v4-pro",
+    "name": "Razer BlackWidow V4 Pro",
+    "category": "Oyuncu Ekipmanı",
+    "price": 6800,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?q=80&w=800&auto=format&fit=crop",
+    "description": "Tam boy mekanik klavye. Razer Green anahtarlar, Chroma RGB aydınlatma, komut kadranı."
+  },
+  {
+    "id": "corsair-k70-rgb-pro",
+    "name": "Corsair K70 RGB PRO",
+    "category": "Oyuncu Ekipmanı",
+    "price": 5900,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?q=80&w=800&auto=format&fit=crop",
+    "description": "Cherry MX Red mekanik anahtarlar, alüminyum gövde, 8000 Hz'e kadar yoklama hızı."
+  },
+  {
+    "id": "keychron-q1-pro",
+    "name": "Keychron Q1 Pro",
+    "category": "Oyuncu Ekipmanı",
+    "price": 5200,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=800&auto=format&fit=crop",
+    "description": "Yüzde 75 düzende kablosuz mekanik klavye. Tam alüminyum gövde, değiştirilebilir anahtarlar."
+  },
+  {
+    "id": "steelseries-arctis-nova-pro-wireless",
+    "name": "SteelSeries Arctis Nova Pro Wireless",
+    "category": "Oyuncu Ekipmanı",
+    "price": 12500,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1599669454699-248893623440?q=80&w=800&auto=format&fit=crop",
+    "description": "Etkin gürültü engelleme, çift değiştirilebilir pil, çok kaynaklı kablosuz bağlantı."
+  },
+  {
+    "id": "hyperx-cloud-iii-wireless",
+    "name": "HyperX Cloud III Wireless",
+    "category": "Oyuncu Ekipmanı",
+    "price": 5200,
+    "stock": 0,
+    "image": "https://images.unsplash.com/photo-1599669454699-248893623440?q=80&w=800&auto=format&fit=crop",
+    "description": "120 saate kadar pil ömrü, 53 mm sürücüler, hafızalı köpük kulak yastıkları."
+  },
+  {
+    "id": "logitech-g-pro-x-2-lightspeed",
+    "name": "Logitech G Pro X 2 Lightspeed",
+    "category": "Oyuncu Ekipmanı",
+    "price": 8200,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=800&auto=format&fit=crop",
+    "description": "50 mm grafen sürücüler, 50 saate kadar pil ömrü, kablosuz oyuncu kulaklığı."
+  },
+  {
+    "id": "logitech-g915-tkl",
+    "name": "Logitech G915 TKL",
+    "category": "Oyuncu Ekipmanı",
+    "price": 7400,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?q=80&w=800&auto=format&fit=crop",
+    "description": "Alçak profilli kablosuz mekanik klavye. 40 saate kadar pil ömrü, LIGHTSYNC RGB."
+  },
+  {
+    "id": "samsung-odyssey-g9-49",
+    "name": "Samsung Odyssey G9 49\"",
+    "category": "Monitör & Ekran",
+    "price": 42000,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1593640495253-23196b27a87f?q=80&w=800&auto=format&fit=crop",
+    "description": "49 inç kavisli Dual QHD panel, 240 Hz tazeleme, 1 ms tepki süresi, QLED."
+  },
+  {
+    "id": "dell-alienware-aw3423dw",
+    "name": "Dell Alienware AW3423DW",
+    "category": "Monitör & Ekran",
+    "price": 38000,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1593640495253-23196b27a87f?q=80&w=800&auto=format&fit=crop",
+    "description": "34 inç kavisli QD-OLED panel, 175 Hz tazeleme, 0.1 ms tepki süresi."
+  },
+  {
+    "id": "lg-ultragear-27gp850",
+    "name": "LG UltraGear 27GP850",
+    "category": "Monitör & Ekran",
+    "price": 12500,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1625842268584-8f3296236761?q=80&w=800&auto=format&fit=crop",
+    "description": "27 inç QHD Nano IPS panel, 165 Hz tazeleme, 1 ms tepki süresi, HDR400."
+  },
+  {
+    "id": "asus-proart-pa279cv",
+    "name": "ASUS ProArt PA279CV",
+    "category": "Monitör & Ekran",
+    "price": 18000,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1547119957-637f8679db1e?q=80&w=800&auto=format&fit=crop",
+    "description": "27 inç 4K IPS panel, yüzde 100 sRGB, fabrika kalibrasyonu, 65 W USB-C."
+  },
+  {
+    "id": "benq-zowie-xl2546k",
+    "name": "BenQ Zowie XL2546K",
+    "category": "Monitör & Ekran",
+    "price": 15500,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1625842268584-8f3296236761?q=80&w=800&auto=format&fit=crop",
+    "description": "24.5 inç 240 Hz e-spor monitörü. DyAc+ hareket netliği, S Switch."
+  },
+  {
+    "id": "samsung-odyssey-g7-28",
+    "name": "Samsung Odyssey G7 28\"",
+    "category": "Monitör & Ekran",
+    "price": 18500,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1616763355548-1b606f439f86?q=80&w=800&auto=format&fit=crop",
+    "description": "28 inç 4K IPS panel, 144 Hz tazeleme, 1 ms tepki süresi, HDMI 2.1."
+  },
+  {
+    "id": "dell-ultrasharp-u2723qe",
+    "name": "Dell UltraSharp U2723QE",
+    "category": "Monitör & Ekran",
+    "price": 21000,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=800&auto=format&fit=crop",
+    "description": "27 inç 4K IPS Black panel, 2000:1 kontrast, 90 W USB-C bağlantı istasyonu."
+  },
+  {
+    "id": "aoc-24g2",
+    "name": "AOC 24G2",
+    "category": "Monitör & Ekran",
+    "price": 6200,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?q=80&w=800&auto=format&fit=crop",
+    "description": "24 inç Full HD IPS panel, 144 Hz tazeleme, 1 ms tepki süresi, ayarlanabilir ayak."
+  },
+  {
+    "id": "gigabyte-m32u",
+    "name": "Gigabyte M32U",
+    "category": "Monitör & Ekran",
+    "price": 24500,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1616763355548-1b606f439f86?q=80&w=800&auto=format&fit=crop",
+    "description": "32 inç 4K IPS panel, 144 Hz tazeleme, HDMI 2.1, dahili KVM anahtarı."
+  },
+  {
+    "id": "msi-optix-mag274qrf-qd",
+    "name": "MSI Optix MAG274QRF-QD",
+    "category": "Monitör & Ekran",
+    "price": 13900,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1616763355548-1b606f439f86?q=80&w=800&auto=format&fit=crop",
+    "description": "27 inç QHD IPS panel, 165 Hz tazeleme, Quantum Dot renkler."
+  },
+  {
+    "id": "apple-watch-ultra-2",
+    "name": "Apple Watch Ultra 2",
+    "category": "Akıllı Saat",
+    "price": 42000,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?q=80&w=800&auto=format&fit=crop",
+    "description": "49 mm titanyum kasa, 3000 nit ekran, çift frekanslı GPS, 36 saate kadar pil."
+  },
+  {
+    "id": "apple-watch-series-9",
+    "name": "Apple Watch Series 9",
+    "category": "Akıllı Saat",
+    "price": 17900,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?q=80&w=800&auto=format&fit=crop",
+    "description": "S9 SiP, çift dokunma hareketi, 2000 nit ekran, kan oksijeni ve EKG ölçümü."
+  },
+  {
+    "id": "apple-watch-se-2-nesil",
+    "name": "Apple Watch SE (2. nesil)",
+    "category": "Akıllı Saat",
+    "price": 10900,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1617043786394-f977fa12eddf?q=80&w=800&auto=format&fit=crop",
+    "description": "S8 SiP, 44 mm alüminyum kasa, düşme ve kaza algılama, 18 saate kadar pil."
+  },
+  {
+    "id": "samsung-galaxy-watch-6-classic",
+    "name": "Samsung Galaxy Watch 6 Classic",
+    "category": "Akıllı Saat",
+    "price": 8500,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?q=80&w=800&auto=format&fit=crop",
+    "description": "Döner çerçeve, gelişmiş uyku takibi, vücut kompozisyonu ölçümü, safir kristal cam."
+  },
+  {
+    "id": "garmin-fenix-7x-pro",
+    "name": "Garmin Fenix 7X Pro",
+    "category": "Akıllı Saat",
+    "price": 35000,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop",
+    "description": "Güneş enerjili şarj, dahili el feneri, çok bantlı GPS, topografik haritalar."
+  },
+  {
+    "id": "huawei-watch-gt-4",
+    "name": "Huawei Watch GT 4",
+    "category": "Akıllı Saat",
+    "price": 6500,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop",
+    "description": "46 mm kasa, 14 güne kadar pil ömrü, 100'den fazla spor modu."
+  },
+  {
+    "id": "amazfit-t-rex-ultra",
+    "name": "Amazfit T-Rex Ultra",
+    "category": "Akıllı Saat",
+    "price": 11000,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?q=80&w=800&auto=format&fit=crop",
+    "description": "Askerî dayanıklılık, çevrimdışı harita, 30 metre serbest dalış desteği."
+  },
+  {
+    "id": "amazfit-gtr-4",
+    "name": "Amazfit GTR 4",
+    "category": "Akıllı Saat",
+    "price": 5400,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop",
+    "description": "1.43 inç AMOLED ekran, çift bantlı GPS, 14 güne kadar pil ömrü."
+  },
+  {
+    "id": "suunto-9-peak-pro",
+    "name": "Suunto 9 Peak Pro",
+    "category": "Akıllı Saat",
+    "price": 16500,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop",
+    "description": "Titanyum ya da çelik kasa, 100 m su geçirmezlik, 40 saate kadar GPS takibi."
+  },
+  {
+    "id": "xiaomi-smart-band-8",
+    "name": "Xiaomi Smart Band 8",
+    "category": "Akıllı Saat",
+    "price": 1450,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?q=80&w=800&auto=format&fit=crop",
+    "description": "1.62 inç 60 Hz AMOLED ekran, 16 güne kadar pil ömrü, 150'den fazla spor modu."
+  },
+  {
+    "id": "sony-wh-1000xm5",
+    "name": "Sony WH-1000XM5",
+    "category": "Aksesuar",
+    "price": 14500,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=800&auto=format&fit=crop",
+    "description": "Etkin gürültü engelleme, 30 saate kadar pil ömrü, LDAC ile yüksek çözünürlüklü ses."
+  },
+  {
+    "id": "apple-airpods-pro-2-nesil",
+    "name": "Apple AirPods Pro (2. nesil)",
+    "category": "Aksesuar",
+    "price": 9500,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?q=80&w=800&auto=format&fit=crop",
+    "description": "H2 çip, etkin gürültü engelleme, uyarlanabilir ses, USB-C şarj kutusu."
+  },
+  {
+    "id": "apple-airpods-3-nesil",
+    "name": "Apple AirPods (3. nesil)",
+    "category": "Aksesuar",
+    "price": 6900,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?q=80&w=800&auto=format&fit=crop",
+    "description": "Uzamsal ses, uyarlanabilir EQ, kutuyla birlikte 30 saate kadar dinleme."
+  },
+  {
+    "id": "samsung-galaxy-buds2-pro",
+    "name": "Samsung Galaxy Buds2 Pro",
+    "category": "Aksesuar",
+    "price": 5600,
+    "stock": 7,
+    "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?q=80&w=800&auto=format&fit=crop",
+    "description": "24 bit ses, etkin gürültü engelleme, IPX7 su dayanımı."
+  },
+  {
+    "id": "marshall-major-iv",
+    "name": "Marshall Major IV",
+    "category": "Aksesuar",
+    "price": 4300,
+    "stock": 24,
+    "image": "https://images.unsplash.com/photo-1484704849700-f032a568e944?q=80&w=800&auto=format&fit=crop",
+    "description": "80 saati aşan pil ömrü, katlanabilir gövde, kablosuz şarj desteği."
+  },
+  {
+    "id": "anker-737-power-bank",
+    "name": "Anker 737 Power Bank",
+    "category": "Aksesuar",
+    "price": 4500,
+    "stock": 3,
+    "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?q=80&w=800&auto=format&fit=crop",
+    "description": "24000 mAh kapasite, 140 W çift yönlü hızlı şarj, dijital ekran."
+  },
+  {
+    "id": "xiaomi-mi-power-bank-3",
+    "name": "Xiaomi Mi Power Bank 3",
+    "category": "Aksesuar",
+    "price": 950,
+    "stock": 40,
+    "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?q=80&w=800&auto=format&fit=crop",
+    "description": "10000 mAh kapasite, 18 W hızlı şarj, iki USB-A çıkışı."
+  },
+  {
+    "id": "apple-96-w-usb-c-guc-adaptoru",
+    "name": "Apple 96 W USB-C Güç Adaptörü",
+    "category": "Aksesuar",
+    "price": 3200,
+    "stock": 15,
+    "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?q=80&w=800&auto=format&fit=crop",
+    "description": "MacBook, iPad ve iPhone ile uyumlu 96 W USB-C güç adaptörü."
+  },
+  {
+    "id": "ipad-pro-12-9-6-nesil",
+    "name": "iPad Pro 12.9\" (6. nesil)",
+    "category": "Aksesuar",
+    "price": 42000,
+    "stock": 18,
+    "image": "https://images.unsplash.com/photo-1587033411391-5d9e51cce126?q=80&w=800&auto=format&fit=crop",
+    "description": "M2 çip, Liquid Retina XDR ekran, 128 GB depolama, Apple Pencil hover desteği."
+  },
+  {
+    "id": "corsair-icue-h150i-elite",
+    "name": "Corsair iCUE H150i Elite",
+    "category": "Aksesuar",
+    "price": 6400,
+    "stock": 12,
+    "image": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?q=80&w=800&auto=format&fit=crop",
+    "description": "360 mm sıvı işlemci soğutucu. Üç adet 120 mm fan, RGB pompa başlığı."
+  },
+  {
+    "id": "intel-core-i5-13600k",
+    "name": "Intel Core i5-13600K",
+    "category": "Aksesuar",
+    "price": 11200,
+    "stock": 30,
+    "image": "https://images.unsplash.com/photo-1555617981-dac3880eac6e?q=80&w=800&auto=format&fit=crop",
+    "description": "14 çekirdek, 20 iş parçacığı, 5.1 GHz'e kadar hız. LGA1700 soket."
+  }
+]

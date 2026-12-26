@@ -1,46 +1,43 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
-import Navbar from "./Navbar";
-import Footer from "./Footer";
+import { m } from "framer-motion";
+import { Suspense, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import BottomNav from "./BottomNav";
-import CartDrawer from "./CartDrawer"; // Yan panel bileşeni
-import { useCart } from "../contexts/CartContext"; // Yolunu kontrol et kanka (contexts vs context)
+import CartDrawer from "./CartDrawer";
+import ChatWidget from "./ChatWidget";
+import ErrorBoundary from "./ErrorBoundary";
+import Footer from "./Footer";
+import Navbar from "./Navbar";
+import ScrollToTop from "./ScrollToTop";
+import Spinner from "./Spinner";
 
-const Layout = () => {
-  // Drawer'ın (Sepet Paneli) açık olup olmadığını tutan state
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  
-  // SENİN CONTEXT YAPINA GÖRE DEĞİŞKENLERİ ÇEKTİK:
-  // cartItems: Ürün listesi
-  // removeFromCart: Silme fonksiyonu
-  // cartTotal: Toplam tutar
-  const { cartItems, removeFromCart, cartTotal } = useCart();
+export default function Layout() {
+  const [cartOpen, setCartOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FD] dark:bg-gray-950 transition-colors duration-300 overflow-x-hidden">
-      {/* Navbar'a sepeti açma yetkisini verdik */}
-      <Navbar onCartOpen={() => setIsCartOpen(true)} />
-      
-      {/* pb-28: Mobilde alt menünün (BottomNav) arkasında içerik kalmasın diye padding verdik */}
-      <main className="flex-grow container mx-auto px-4 py-10 pb-28 md:pb-10">
-        <Outlet />
+    <div className="flex min-h-screen flex-col">
+      <a href="#icerik" className="sr-only z-[100] rounded-xl bg-indigo-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+        İçeriğe geç
+      </a>
+      <ScrollToTop />
+      <Navbar onCartOpen={() => setCartOpen(true)} />
+      <main id="icerik" className="mx-auto w-full max-w-7xl grow px-4 py-8 pb-28 sm:px-6 md:py-12">
+        <ErrorBoundary key={pathname}>
+          <Suspense fallback={<Spinner />}>
+            <m.div key={pathname.startsWith("/admin") ? "/admin" : pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+              <Outlet />
+            </m.div>
+          </Suspense>
+        </ErrorBoundary>
       </main>
-
       <Footer />
-
-      {/* Mobilde gözüken alt navigasyon */}
       <BottomNav />
-
-      {/* SEPET YAN PANELİ (DRAWER) */}
-      <CartDrawer 
-        isOpen={isCartOpen} 
-        onClose={() => setIsCartOpen(false)} 
-        cartItems={cartItems} 
-        removeFromCart={removeFromCart}
-        total={cartTotal}
-      />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      {!pathname.startsWith("/admin") && (
+        <ErrorBoundary silent>
+          <ChatWidget />
+        </ErrorBoundary>
+      )}
     </div>
   );
-};
-
-export default Layout;
+}
