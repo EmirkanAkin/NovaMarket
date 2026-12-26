@@ -28,7 +28,7 @@ function PhotoCredit({ author, license, page }) {
   return (
     <p className="muted px-4 py-2 text-xs">
       Fotoğraf:{" "}
-      <a href={page} target="_blank" rel="noreferrer" className="underline">{author}</a>, {license}. Temsilîdir.
+      <a href={page} target="_blank" rel="noreferrer" className="underline">{author}</a>, {license}
     </p>
   );
 }
