@@ -30,7 +30,7 @@ service cloud.firestore {
           && text(p.category, 2, 40)
           && p.price is number && p.price > 0 && p.price <= 10000000
           && p.stock is int && p.stock >= 0 && p.stock <= 100000
-          && text(p.image, 9, 1000) && p.image.matches('https://.*')
+          && text(p.image, 9, 1000) && p.image.matches('https://.*|/products/[a-z0-9-]+[.]webp|/placeholder[.]svg')
           && text(p.get('description', ''), 0, 2000);
       }
       allow get: if true;

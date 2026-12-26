@@ -83,4 +83,5 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed -- --campaign
 4. Siteden kayıt ol, sonra `npm run make-admin -- e-posta@adresin` ile kendini yönetici yap.
 
 ## Lisans
-[MIT](LICENSE) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin)
+[MIT](LICENSE) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin). Ürün fotoğrafları Unsplash ve Wikimedia Commons'tan;
+Commons fotoğraflarının sahipleri ve lisansları [photoCredits.json](src/data/photoCredits.json) dosyasında ve ürün sayfasında.

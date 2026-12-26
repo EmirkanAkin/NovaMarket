@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import catalog from "../../data/products.json";
+import photoCredits from "../../src/data/photoCredits.json";
 import { nextStatuses } from "../../shared/orders.js";
 import { CATEGORIES, checkAddress } from "../../shared/validation.js";
 
@@ -35,7 +37,10 @@ describe("ürün verisi", () => {
     for (const product of catalog) {
       expect(CATEGORIES).toContain(product.category);
       expect(product.price).toBeGreaterThan(0);
-      expect(product.image).toMatch(/^https:\/\/images\.unsplash\.com\//);
+      if (product.image.startsWith("/products/")) {
+        expect(existsSync(`public${product.image}`)).toBe(true);
+        expect(photoCredits[product.image]?.license).toBeTruthy();
+      } else expect(product.image).toMatch(/^(https:\/\/images\.unsplash\.com\/|\/placeholder\.svg$)/);
       expect(product.id).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
       expect(product.description.length).toBeGreaterThan(20);
     }

@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { BONUS_RATE, FREE_SHIPPING_FROM } from "../../shared/pricing";
 import { REVIEW_MAX } from "../../shared/validation";
+import photoCredits from "../data/photoCredits.json";
 import EmptyState from "../components/EmptyState";
 import FormField from "../components/FormField";
 import Price from "../components/Price";
@@ -22,6 +23,15 @@ import { request } from "../lib/api";
 import { formatDate, formatMoney } from "../lib/format";
 
 const REVIEW_LIMIT = 20;
+
+function PhotoCredit({ author, license, page }) {
+  return (
+    <p className="muted px-4 py-2 text-xs">
+      Fotoğraf:{" "}
+      <a href={page} target="_blank" rel="noreferrer" className="underline">{author}</a>, {license}. Temsilîdir.
+    </p>
+  );
+}
 
 function ReviewForm({ productId, own, onSaved }) {
   const [rating, setRating] = useState(own?.rating ?? 0);
@@ -179,6 +189,7 @@ export default function ProductDetail() {
       <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="card overflow-hidden">
           <ProductImage src={product.image} alt={product.name} width={800} eager className="aspect-[4/3] w-full" />
+          {photoCredits[product.image] && <PhotoCredit {...photoCredits[product.image]} />}
         </div>
         <div>
           <p className="eyebrow">{product.category}</p>

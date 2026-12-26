@@ -39,7 +39,7 @@ function ProductForm({ product, onDone }) {
       if (!product) setForm(EMPTY);
     } catch (failure) {
       console.error(failure);
-      setError("Kaydedilemedi. Alanları kontrol et; görsel adresi https:// ile başlamalı.");
+      setError("Kaydedilemedi. Alanları kontrol et; görsel adresi https:// ya da /products/ ile başlamalı.");
       setSaving(false);
     }
   };
@@ -56,7 +56,7 @@ function ProductForm({ product, onDone }) {
         <FormField label="Fiyat (TL)" type="number" required min="0.01" step="0.01" max="10000000" {...input("price")} />
         <FormField label="Stok" type="number" required min="0" step="1" max="100000" {...input("stock")} />
       </div>
-      <FormField label="Görsel adresi" type="url" required pattern="https://.+" placeholder="https://" {...input("image")} />
+      <FormField label="Görsel adresi" required pattern="https://.+|/products/[a-z0-9\-]+\.webp|/placeholder\.svg" placeholder="https://" {...input("image")} />
       <FormField as="textarea" label="Açıklama" rows={4} maxLength={2000} {...input("description")} />
       <div className="flex gap-3">
         <button type="submit" disabled={saving} className="btn btn-primary grow">{saving ? "Kaydediliyor…" : "Kaydet"}</button>

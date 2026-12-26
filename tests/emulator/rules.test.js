@@ -68,6 +68,8 @@ describe("ürün", () => {
     await assertFails(setDoc(doc(db, "products/a"), { ...product, price: -5 }));
     await assertFails(setDoc(doc(db, "products/b"), { ...product, stock: 1.5 }));
     await assertFails(setDoc(doc(db, "products/c"), { ...product, image: "javascript:alert(1)" }));
+    await assertFails(setDoc(doc(db, "products/c"), { ...product, image: "/products/../x.webp" }));
+    await assertSucceeds(setDoc(doc(db, "products/c"), { ...product, image: "/products/iphone-15.webp" }));
     await assertFails(updateDoc(doc(db, "products/kablo"), { ratingSum: 500 }));
   });
 });
