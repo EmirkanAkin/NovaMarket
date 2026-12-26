@@ -1,14 +1,14 @@
 import {
   createUserWithEmailAndPassword, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential,
-  sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
+  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
 } from "firebase/auth";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { auth } from "../firebase/app";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
-const signedOut = { user: null, name: "", isAdmin: false, adminKnown: true, account: null };
+const signedOut = { user: null, name: "", verified: false, isAdmin: false, adminKnown: true, account: null };
 
 async function confirmPassword(password) {
   const { currentUser } = auth;
@@ -20,7 +20,10 @@ const actions = {
     const { user } = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(user, { displayName: name });
     await user.getIdToken(true);
+    // Gönderilemezse sipariş sayfasından yeniden istenir; kayıt yarıda kalmaz.
+    await sendEmailVerification(user).catch((error) => console.error("Doğrulama e-postası gönderilemedi", error));
   },
+  sendVerification: () => sendEmailVerification(auth.currentUser),
   login: (email, password) => signInWithEmailAndPassword(auth, email, password),
   logout: () => signOut(auth),
   resetPassword: (email) => sendPasswordResetEmail(auth, email),
@@ -48,7 +51,7 @@ export function AuthProvider({ children }) {
         active = false;
         stop();
       };
-      setSession({ user, name: user.displayName ?? "", isAdmin: false, adminKnown: false, account: null, loading: false });
+      setSession({ user, name: user.displayName ?? "", verified: user.emailVerified, isAdmin: false, adminKnown: false, account: null, loading: false });
       const update = (changes) => active && setSession((previous) => ({ ...previous, ...changes }));
       import("../firebase/account")
         .then(async ({ readIsAdmin, watchAccount }) => {
@@ -67,11 +70,23 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  /** Bağlantıya başka sekmede dokunulmuş olabilir: hesabı yeniden okur, sunucunun göreceği belirteci yeniler. */
+  const checkVerified = useCallback(async () => {
+    const { currentUser } = auth;
+    if (!currentUser) return false;
+    await currentUser.reload();
+    if (!currentUser.emailVerified) return false;
+    await currentUser.getIdToken(true);
+    setSession((previous) => ({ ...previous, verified: true }));
+    return true;
+  }, []);
+
   const value = useMemo(
     () => ({
       ...session,
       balance: session.account?.walletBalance ?? 0,
       ...actions,
+      checkVerified,
       async signup(name, email, password) {
         await actions.signup(name, email, password);
         setSession((previous) => ({ ...previous, name }));
@@ -82,7 +97,7 @@ export function AuthProvider({ children }) {
         setSession((previous) => ({ ...previous, name }));
       },
     }),
-    [session],
+    [session, checkVerified],
   );
   return <AuthContext value={value}>{children}</AuthContext>;
 }

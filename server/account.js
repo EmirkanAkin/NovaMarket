@@ -23,6 +23,7 @@ export async function deleteAccount(db, auth, user, now = Date.now()) {
     writer.update(order.ref, { userId: "silinmis", userEmail: "", address: FieldValue.delete() });
   }
   writer.delete(db.doc(`carts/${user.uid}`));
+  writer.delete(db.doc(`wishlists/${user.uid}`));
   writer.delete(db.doc(`users/${user.uid}`));
   await writer.close();
   await db.recursiveDelete(db.doc(`chats/${user.uid}`));

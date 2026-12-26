@@ -7,3 +7,8 @@ export class ApiError extends Error {
     this.details = details;
   }
 }
+
+/** Sahte adreslerle açılan hesaplar stok tüketemesin, puan şişiremesin. */
+export function requireVerified(user) {
+  if (!user.verified) throw new ApiError(403, "unverified", "Önce e-postanı doğrula. Bağlantı e-posta adresine gönderildi.");
+}

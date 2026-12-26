@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import FormError from "../components/FormError";
 import FormField from "../components/FormField";
+import VerifyEmail from "../components/VerifyEmail";
 import { useAuth } from "../contexts/AuthContext";
 import { useTitle } from "../hooks/useTitle";
 import { request } from "../lib/api";
@@ -95,7 +96,7 @@ function DeleteAccount() {
         }}
       >
         <p className="muted text-sm leading-relaxed">
-          Sepetin, bonusun, yorumların ve destek yazışmaların silinir. Sipariş kayıtlarından adın, e-postan ve adresin çıkarılır.
+          Sepetin, favorilerin, bonusun, yorumların ve destek yazışmaların silinir. Sipariş kayıtlarından adın, e-postan ve adresin çıkarılır.
         </p>
         <FormError>{error}</FormError>
         <FormField label="Şifren" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
@@ -146,6 +147,7 @@ export default function Profile() {
         </dl>
         <Link to="/orders" className="btn btn-quiet w-fit">Siparişlerimi gör</Link>
       </div>
+      <VerifyEmail className="mb-6">Sipariş ve yorum için gerekir.</VerifyEmail>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <NameForm key={name} />
         <PasswordForm />

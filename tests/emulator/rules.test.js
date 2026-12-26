@@ -80,6 +80,14 @@ describe("sepet, yorum, kampanya", () => {
     await assertFails(getDoc(doc(as("can"), "carts/ada")));
     await assertFails(setDoc(doc(as("ada"), "carts/ada"), { items: { kablo: 2 }, not: "x" }));
   });
+  it("favoriler kişiye özeldir ve sınırlıdır", async () => {
+    await assertSucceeds(setDoc(doc(as("ada"), "wishlists/ada"), { ids: ["kablo"] }));
+    await assertSucceeds(getDoc(doc(as("ada"), "wishlists/ada")));
+    await assertFails(getDoc(doc(as("can"), "wishlists/ada")));
+    await assertFails(setDoc(doc(as("can"), "wishlists/ada"), { ids: [] }));
+    await assertFails(setDoc(doc(as("ada"), "wishlists/ada"), { ids: Array.from({ length: 201 }, (_, i) => `u${i}`) }));
+    await assertFails(setDoc(doc(as("ada"), "wishlists/ada"), { ids: [], not: "x" }));
+  });
   it("yorum istemciden yazılamaz, sınırsız listelenemez", async () => {
     await assertFails(setDoc(doc(as("ada"), "reviews/r"), { productId: "kablo", rating: 5 }));
     await assertFails(getDocs(collection(guest(), "reviews")));

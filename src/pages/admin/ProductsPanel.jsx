@@ -1,5 +1,5 @@
 import { PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
-import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, runTransaction } from "firebase/firestore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { CATEGORIES } from "../../../shared/validation";
@@ -9,6 +9,17 @@ import ProductImage from "../../components/ProductImage";
 import Spinner from "../../components/Spinner";
 import { db } from "../../firebase/firestore";
 import { formatMoney, searchKey } from "../../lib/format";
+import { productChanges } from "../../lib/productForm";
+
+/** Kaydı sunucudaki son hâlin üstüne işler: form açıkken satılan ürünün stoğu geri gelmez. */
+const updateProduct = (opened, form) =>
+  runTransaction(db, async (tx) => {
+    const ref = doc(db, "products", opened.id);
+    const current = await tx.get(ref);
+    if (!current.exists()) throw new Error("Ürün bu sırada silinmiş.");
+    const changes = productChanges(opened, form, current.data());
+    if (Object.keys(changes).length) tx.update(ref, changes);
+  });
 
 const EMPTY = { name: "", category: CATEGORIES[0], price: "", stock: "", image: "", description: "" };
 
@@ -31,7 +42,7 @@ function ProductForm({ product, onDone }) {
     setError("");
     setSaving(true);
     try {
-      if (product) await updateDoc(doc(db, "products", product.id), data);
+      if (product) await updateProduct(product, data);
       else await addDoc(collection(db, "products"), data);
       toast.success(product ? "Ürün güncellendi." : "Ürün eklendi.");
       setSaving(false);

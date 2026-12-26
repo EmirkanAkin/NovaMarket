@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { autoReply } from "../../src/lib/autoReply.js";
 import { filterProducts, pageList, readFilters } from "../../src/lib/filters.js";
 import { searchKey } from "../../src/lib/format.js";
+import { mergeGuestCart } from "../../src/lib/guestCart.js";
 import { imageUrl } from "../../src/lib/images.js";
 import { levelFor } from "../../src/lib/level.js";
 import { nextPath } from "../../src/lib/nextPath.js";
+import { productChanges } from "../../src/lib/productForm.js";
+import { emulatorsOn } from "../../shared/emulator.js";
+import { MAX_LINES } from "../../shared/pricing.js";
 
 const products = [
   { id: "a", name: "iPhone 15", category: "Akıllı Telefon", price: 50, stock: 1, ratingSum: 0, ratingCount: 0 },
@@ -34,7 +38,30 @@ describe("arama ve filtre", () => {
   });
 });
 
+describe("ürün düzenleme", () => {
+  const opened = { id: "a", name: "Kablo", category: "Aksesuar", price: 100, stock: 10, image: "/placeholder.svg" };
+  const form = { name: "Kablo", category: "Aksesuar", price: 100, stock: 10, image: "/placeholder.svg", description: "" };
+  it("dokunulmayan alan gönderilmez; arada satılan stok geri gelmez", () => {
+    expect(productChanges(opened, form, { stock: 7 })).toEqual({});
+    expect(productChanges(opened, { ...form, price: 90 }, { stock: 7 })).toEqual({ price: 90 });
+  });
+  it("stok, form açıkken satılanlar düşülerek değişir ve sıfırın altına inmez", () => {
+    expect(productChanges(opened, { ...form, stock: 50 }, { stock: 7 })).toEqual({ stock: 47 });
+    expect(productChanges(opened, { ...form, stock: 0 }, { stock: 7 })).toEqual({ stock: 0 });
+  });
+});
+
 describe("yardımcılar", () => {
+  it("misafir sepeti hesaba eklenir, satır sınırı aşılmaz", () => {
+    expect(mergeGuestCart({ a: 1, b: 2 }, { b: 5, c: 1 })).toEqual({ a: 1, b: 5, c: 1 });
+    const full = Object.fromEntries(Array.from({ length: MAX_LINES }, (_, index) => [`u${index}`, 1]));
+    expect(mergeGuestCart(full, { u0: 3, yeni: 1 })).toEqual({ ...full, u0: 3 });
+  });
+  it("deneme sunucusu ayarı yanlış yazılırsa sessizce gerçek mağazaya geçilmez", () => {
+    expect([undefined, "", "0", "false"].map(emulatorsOn)).toEqual([false, false, false, false]);
+    expect(["1", "true", " TRUE "].map(emulatorsOn)).toEqual([true, true, true]);
+    expect(() => emulatorsOn("ture")).toThrow(/anlaşılamadı/);
+  });
   it("giriş sonrası yalnız site içi adrese dönülür", () => {
     const go = (next) => nextPath(new URLSearchParams({ next }));
     expect(go("/checkout?a=1")).toBe("/checkout?a=1");

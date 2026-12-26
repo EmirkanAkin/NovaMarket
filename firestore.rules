@@ -77,6 +77,14 @@ service cloud.firestore {
         && request.resource.data.items.size() <= 30;
     }
 
+    match /wishlists/{uid} {
+      allow get, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['ids'])
+        && request.resource.data.ids is list
+        && request.resource.data.ids.size() <= 200;
+    }
+
     match /chats/{uid} {
       allow get: if isSelf(uid) || isAdmin();
       allow list: if isAdmin();

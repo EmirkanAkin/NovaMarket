@@ -1,7 +1,8 @@
 import { initializeApp } from "firebase/app";
 import { browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth } from "firebase/auth";
+import { emulatorsOn } from "../../shared/emulator";
 
-export const emulated = import.meta.env.VITE_USE_EMULATORS === "1";
+export const emulated = emulatorsOn(import.meta.env.VITE_USE_EMULATORS);
 
 export const app = initializeApp(
   emulated
@@ -16,4 +17,6 @@ export const app = initializeApp(
 
 // getAuth() açılır pencereyle giriş kodunu da yükler; yalnız e-posta kullanıldığı için gerekmez.
 export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+// Doğrulama ve şifre e-postaları Türkçe gelir.
+auth.languageCode = "tr";
 if (emulated) connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });

@@ -13,6 +13,7 @@ import Price from "../components/Price";
 import ProductImage from "../components/ProductImage";
 import Spinner from "../components/Spinner";
 import Stars from "../components/Stars";
+import VerifyEmail from "../components/VerifyEmail";
 import { useAuth } from "../contexts/AuthContext";
 import { useCart } from "../contexts/CartContext";
 import { useCatalog } from "../contexts/CatalogContext";
@@ -81,7 +82,7 @@ function ReviewForm({ productId, own, onSaved }) {
 }
 
 function Reviews({ product }) {
-  const { user, isAdmin } = useAuth();
+  const { user, verified, isAdmin } = useAuth();
   const { pathname } = useLocation();
   const [state, setState] = useState({ status: "loading", items: [] });
 
@@ -118,7 +119,9 @@ function Reviews({ product }) {
     <section className="mt-16 grid gap-8 lg:grid-cols-[2fr_3fr]">
       <div className="space-y-4">
         <h2 className="title text-2xl md:text-3xl">Yorumlar</h2>
-        {user ? (
+        {user && !verified ? (
+          <VerifyEmail>Yorum yazmak için gerekir.</VerifyEmail>
+        ) : user ? (
           state.status !== "loading" && <ReviewForm key={own?.id ?? "yeni"} productId={product.id} own={own} onSaved={load} />
         ) : (
           <p className="muted text-sm">

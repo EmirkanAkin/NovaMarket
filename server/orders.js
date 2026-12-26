@@ -3,7 +3,7 @@ import { nextStatuses } from "../shared/orders.js";
 import { MAX_LINES, MAX_QUANTITY, quote, roundMoney } from "../shared/pricing.js";
 import { checkAddress } from "../shared/validation.js";
 import { toCampaign, toProduct } from "./catalog.js";
-import { ApiError } from "./errors.js";
+import { ApiError, requireVerified } from "./errors.js";
 
 export const DAILY_ORDER_LIMIT = 10;
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -28,6 +28,7 @@ function readLines(input) {
  * `requestId` belge kimliğinin parçasıdır; aynı istek iki kez gelirse ikinci sipariş oluşmaz.
  */
 export async function createOrder(db, user, body, now = Date.now()) {
+  requireVerified(user);
   const lines = readLines(body.items);
   if (typeof body.requestId !== "string" || !ID.test(body.requestId)) {
     throw new ApiError(400, "bad_request_id", "İstek okunamadı.");

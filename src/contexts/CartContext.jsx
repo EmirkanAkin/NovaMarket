@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { MAX_QUANTITY, quote } from "../../shared/pricing";
+import { MAX_LINES, MAX_QUANTITY, quote } from "../../shared/pricing";
 import { readStored, store } from "../lib/storage";
 import { useAuth } from "./AuthContext";
 import { useCatalog } from "./CatalogContext";
@@ -31,19 +31,31 @@ export function CartProvider({ children }) {
       console.error("Sepet okunamadı", error);
       if (active) setRemote({ uid, items: {} });
     };
-    loadRemote().then(({ mergeCart, watchCart }) => {
-      if (!active) return;
+    // Cihazdaki sepet ancak hesaba yazıldıktan sonra silinir; bağlantı koparsa gelince yeniden denenir.
+    let adopting = false;
+    const adopt = async () => {
       const pending = readStored(GUEST_KEY, {});
-      if (Object.keys(pending).length) {
+      if (adopting || !Object.keys(pending).length) return;
+      adopting = true;
+      try {
+        await (await loadRemote()).adoptCart(uid, pending);
         store(GUEST_KEY, undefined);
-        mergeCart(uid, pending).catch((error) => console.error("Misafir sepeti aktarılamadı", error));
+        if (active) setGuest({});
+      } catch (error) {
+        console.error("Misafir sepeti aktarılamadı", error);
       }
-      setGuest({});
-      stop = watchCart(uid, (items) => setRemote({ uid, items }), onError);
-    }, onError);
+      adopting = false;
+    };
+    loadRemote().then(async ({ watchCart }) => {
+      // Sepet boş görünüp sonra dolmasın diye aktarma beklenir, ama bağlantı kötüyse sayfa bunu beklemez.
+      await Promise.race([adopt(), new Promise((resolve) => setTimeout(resolve, 3000))]);
+      if (active) stop = watchCart(uid, (items) => setRemote({ uid, items }), onError);
+    }).catch(onError);
+    addEventListener("online", adopt);
     return () => {
       active = false;
       stop();
+      removeEventListener("online", adopt);
     };
   }, [uid]);
 
@@ -91,6 +103,10 @@ export function CartProvider({ children }) {
       const limit = limitFor(product);
       if (quantity > limit) {
         toast.error(limit < MAX_QUANTITY ? `Stokta ${limit} adet var.` : `Bir üründen en fazla ${MAX_QUANTITY} adet alınabilir.`);
+        return Promise.resolve(false);
+      }
+      if (quantity > 0 && !(product.id in items) && Object.keys(items).length >= MAX_LINES) {
+        toast.error(`Sepette en fazla ${MAX_LINES} farklı ürün olabilir.`);
         return Promise.resolve(false);
       }
       return write(product.id, Math.max(quantity, 0));

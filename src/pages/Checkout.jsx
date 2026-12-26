@@ -9,6 +9,7 @@ import FormError from "../components/FormError";
 import FormField from "../components/FormField";
 import OrderSummary from "../components/OrderSummary";
 import Spinner from "../components/Spinner";
+import VerifyEmail from "../components/VerifyEmail";
 import { useAuth } from "../contexts/AuthContext";
 import { useCart } from "../contexts/CartContext";
 import { useCatalog } from "../contexts/CatalogContext";
@@ -20,7 +21,7 @@ const newRequestId = () => crypto.randomUUID();
 
 export default function Checkout() {
   useTitle("Siparişi tamamla");
-  const { name, balance } = useAuth();
+  const { name, balance, verified } = useAuth();
   const { ready, sellable } = useCart();
   const { campaign, reload } = useCatalog();
   const navigate = useNavigate();
@@ -90,6 +91,7 @@ export default function Checkout() {
       <h1 className="title mb-6">Siparişi tamamla</h1>
       <form onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
+          <VerifyEmail>Sipariş vermek için gerekir; bu sayfa açık kalsın.</VerifyEmail>
           <section className="card p-6">
             <h2 className="mb-5 text-lg font-bold">Teslimat</h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -126,8 +128,8 @@ export default function Checkout() {
           <OrderSummary summary={summary} />
           <div className="mt-5 space-y-3">
             <FormError>{failure}</FormError>
-            <button type="submit" disabled={sending} className="btn btn-primary w-full">
-              {sending ? "Sipariş oluşturuluyor…" : "Siparişi onayla"}
+            <button type="submit" disabled={sending || !verified} className="btn btn-primary w-full">
+              {sending ? "Sipariş oluşturuluyor…" : verified ? "Siparişi onayla" : "Önce e-postanı doğrula"}
             </button>
           </div>
         </aside>

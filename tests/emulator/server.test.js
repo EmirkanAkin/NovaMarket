@@ -9,7 +9,7 @@ import { deleteReview, saveReview } from "../../server/reviews.js";
 const projectId = "demo-novamarket";
 const db = getFirestore(initializeApp({ projectId }));
 const address = { fullName: "Ada Yılmaz", phone: "0555 000 00 00", city: "İzmir", line: "Örnek Mah. 1. Sok. No: 2" };
-const user = (uid, admin = false) => ({ uid, email: `${uid}@ornek.com`, name: "", isAdmin: async () => admin });
+const user = (uid, admin = false) => ({ uid, email: `${uid}@ornek.com`, verified: true, name: "", isAdmin: async () => admin });
 const ada = user("ada");
 const boss = user("yonetici", true);
 let request = 0;
@@ -64,6 +64,13 @@ describe("sipariş", () => {
   ])("%s reddedilir", async (_, body, code) => {
     await expect(createOrder(db, ada, cart(body.items, body))).rejects.toMatchObject({ code });
     expect((await db.collection("orders").get()).size).toBe(0);
+  });
+
+  it("e-postası doğrulanmamış üye sipariş veremez, yorum yazamaz", async () => {
+    const fake = { ...user("sahte"), verified: false };
+    await expect(createOrder(db, fake, cart([{ id: "laptop-01", quantity: 5 }]))).rejects.toMatchObject({ status: 403, code: "unverified" });
+    await expect(saveReview(db, fake, { productId: "laptop-01", rating: 1, comment: "Kötü" })).rejects.toMatchObject({ code: "unverified" });
+    expect((await read("products/laptop-01")).stock).toBe(5);
   });
 
   it("günlük sınırı aşan sipariş reddedilir, ertesi gün açılır", async () => {
@@ -131,6 +138,7 @@ describe("hesap silme", () => {
   it("kişisel veriyi siler, sipariş tutarını bırakır", async () => {
     const { id } = await createOrder(db, ada, cart([{ id: "laptop-01", quantity: 1 }]));
     await saveReview(db, ada, { productId: "laptop-01", rating: 4, comment: "Güzel" });
+    await db.doc("wishlists/ada").set({ ids: ["laptop-01"] });
     await db.doc("chats/ada").set({ userEmail: ada.email });
     await db.doc("chats/ada/messages/m1").set({ text: "Merhaba" });
 
@@ -140,7 +148,7 @@ describe("hesap silme", () => {
     await deleteAccount(db, auth, fresh());
 
     expect(removed).toEqual(["ada"]);
-    for (const path of ["users/ada", "carts/ada", "chats/ada", "chats/ada/messages/m1", "reviews/laptop-01_ada"]) {
+    for (const path of ["users/ada", "carts/ada", "wishlists/ada", "chats/ada", "chats/ada/messages/m1", "reviews/laptop-01_ada"]) {
       expect(await read(path)).toBeUndefined();
     }
     const order = await read(`orders/${id}`);

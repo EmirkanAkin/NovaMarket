@@ -9,7 +9,7 @@ export class RequestError extends Error {
 }
 
 /** /api isteği. Oturum açıksa kimlik belirteci eklenir; hata her zaman RequestError olur. */
-export async function request(path, { method = "GET", body } = {}) {
+export async function request(path, { method = "GET", body, retried = false } = {}) {
   const headers = {};
   if (body) headers["Content-Type"] = "application/json";
   if (method !== "GET" && auth.currentUser) headers.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
@@ -26,6 +26,14 @@ export async function request(path, { method = "GET", body } = {}) {
     data = await response.json();
   } catch {
     throw new RequestError();
+  }
+  if (response.status === 403 && data?.error?.code === "unverified" && !retried) {
+    // E-posta doğrulanmış ama eldeki kimlik belirteci eski olabilir.
+    await auth.currentUser.reload().catch(() => {});
+    if (auth.currentUser.emailVerified) {
+      await auth.currentUser.getIdToken(true);
+      return request(path, { method, body, retried: true });
+    }
   }
   if (!response.ok) throw new RequestError(data?.error);
   return data;

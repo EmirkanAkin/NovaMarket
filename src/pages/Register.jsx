@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import AuthPage from "../components/AuthPage";
 import FormError from "../components/FormError";
@@ -29,6 +30,7 @@ export default function Register() {
     setSending(true);
     try {
       await signup(form.name.trim(), form.email.trim(), form.password);
+      toast.success("Hesabın açıldı. E-postana doğrulama bağlantısı gönderdik.");
     } catch (failure) {
       setError(authMessage(failure));
     }

@@ -19,7 +19,7 @@
 ## Neler yapar?
 - **Ürün bul:** Kategori, fiyat aralığı, sıralama ve Türkçe harflere duyarlı arama (`İPHONE` da bulur). Seçimler
   adreste durur; bağlantıyı paylaşan aynı listeyi açar.
-- **Üye olmadan sepet:** Misafir sepeti giriş yapınca hesaba geçer. Üyenin sepeti ve favorileri her cihazında aynıdır.
+- **Üye olmadan sepet:** Misafirin sepeti ve favorileri giriş yapınca hesaba geçer. Üyenin sepeti ve favorileri her cihazında aynıdır.
 - **Güvenilir sipariş:** Tutar ve stok sipariş anında sunucuda yeniden okunur. Çift tıklama ikinci sipariş açmaz,
   son ürünü aynı anda iki kişi alamaz.
 - **Bonus:** Teslim edilen siparişin %2'si hesaba yatar ve sonraki alışverişte kullanılır. İptalde stok ve harcanan
@@ -48,8 +48,8 @@ Katalog 60 saniye boyunca Vercel'in önbelleğinden gelir; ziyaretçi sayısı F
 ## Güvenlik ve gizlilik
 - Tarayıcı; siparişi, bakiyeyi, stoğu ya da ürün puanını doğrudan yazamaz. Bunları yalnız sunucu değiştirir.
 - Yönetici yetkisi veritabanındaki ayrı bir listeden okunur; hiçbir hesap kendini yönetici yapamaz.
-- Bir hesap günde en çok 10 sipariş verebilir. Site, içerik güvenliği başlıklarıyla (CSP) yayınlanır.
-- Hesabını silen kullanıcının sepeti, yorumları, sohbeti ve siparişlerindeki adı, e-postası ve adresi silinir.
+- Sipariş ve yorum için e-posta doğrulanır; bir hesap günde en çok 10 sipariş verebilir. Site, içerik güvenliği başlıklarıyla (CSP) yayınlanır.
+- Hesabını silen kullanıcının sepeti, favorileri, yorumları, sohbeti ve siparişlerindeki adı, e-postası ve adresi silinir.
 
 ## Geliştirme
 Firebase hesabı açmadan, emülatörle çalıştırabilirsin. Node.js 22+, Java 25+ ve
@@ -80,7 +80,7 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed -- --campaign
 1. Firebase'de proje aç; **Authentication → E-posta/Şifre** ve **Firestore**'u etkinleştir.
 2. `.env.example` içindeki değerleri `.env`'e ve Vercel'in ortam değişkenlerine gir.
 3. `npm run deploy:rules` ile kuralları, `npm run seed -- --campaign` ile ürünleri yükle.
-4. Siteden kayıt ol, sonra `npm run make-admin -- e-posta@adresin` ile kendini yönetici yap.
+4. Siteden kayıt ol, gelen bağlantıyla e-postanı doğrula, sonra `npm run make-admin -- e-posta@adresin` ile kendini yönetici yap.
 
 ## Lisans
 [MIT](LICENSE) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin). Ürün fotoğrafları Unsplash ve Wikimedia Commons'tan;

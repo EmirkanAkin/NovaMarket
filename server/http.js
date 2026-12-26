@@ -39,6 +39,7 @@ async function authenticate(req) {
   return {
     uid: claims.uid,
     email: claims.email ?? "",
+    verified: claims.email_verified === true,
     authTime: claims.auth_time ?? 0,
     name: typeof claims.name === "string" ? claims.name.slice(0, 60) : "",
     isAdmin: async () => (await db.doc(`admins/${claims.uid}`).get()).exists,

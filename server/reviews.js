@@ -1,11 +1,12 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { REVIEW_MAX } from "../shared/validation.js";
-import { ApiError } from "./errors.js";
+import { ApiError, requireVerified } from "./errors.js";
 
 const ID = /^[A-Za-z0-9_-]{8,128}$/;
 
 /** Kullanıcı başına ürün başına tek yorum; ortalama puan ürün belgesinde birlikte güncellenir. */
 export async function saveReview(db, user, body, now = Date.now()) {
+  requireVerified(user);
   const { productId, rating } = body;
   const comment = typeof body.comment === "string" ? body.comment.trim() : "";
   if (typeof productId !== "string" || !ID.test(productId)) throw new ApiError(400, "bad_product", "Ürün okunamadı.");

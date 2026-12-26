@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
+import { emulatorsOn } from "./shared/emulator.js";
 
 /** `npm run dev` sırasında /api isteklerini Vercel'deki aynı dosyalarla karşılar. */
 function localApi() {
@@ -23,7 +24,11 @@ function localApi() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  if (env.VITE_USE_EMULATORS === "1") {
+  const emulated = emulatorsOn(env.VITE_USE_EMULATORS);
+  if (mode === "development") {
+    console.info(emulated ? "Veritabanı: deneme sunucusu" : "Veritabanı: GERÇEK. Denemek için .env içinde VITE_USE_EMULATORS=1 yap.");
+  }
+  if (emulated) {
     process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
     process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:9099";
   }
