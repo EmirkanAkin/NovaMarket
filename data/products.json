@@ -176,7 +176,7 @@
     "category": "Akıllı Telefon",
     "price": 32000,
     "stock": 15,
-    "image": "/placeholder.svg",
+    "image": "/products/nothing-phone-2.webp",
     "description": "Glyph arayüzü, Snapdragon 8+ Gen 1, çift 50 MP kamera, 256 GB depolama."
   },
   {
@@ -185,7 +185,7 @@
     "category": "Akıllı Telefon",
     "price": 41500,
     "stock": 18,
-    "image": "/placeholder.svg",
+    "image": "/products/oneplus-12.webp",
     "description": "Snapdragon 8 Gen 3, 5400 mAh pil, 100 W hızlı şarj, 256 GB depolama."
   },
   {
@@ -221,7 +221,7 @@
     "category": "Oyuncu Ekipmanı",
     "price": 2900,
     "stock": 24,
-    "image": "/placeholder.svg",
+    "image": "/products/glorious-model-o-wireless.webp",
     "description": "69 gram delikli gövdeli kablosuz fare. BAMF sensör, 71 saate kadar pil."
   },
   {
@@ -293,7 +293,7 @@
     "category": "Monitör & Ekran",
     "price": 42000,
     "stock": 24,
-    "image": "https://images.unsplash.com/photo-1593640495253-23196b27a87f?q=80&w=800&auto=format&fit=crop",
+    "image": "/products/samsung-odyssey-g9-49.webp",
     "description": "49 inç kavisli Dual QHD panel, 240 Hz tazeleme, 1 ms tepki süresi, QLED."
   },
   {
@@ -311,7 +311,7 @@
     "category": "Monitör & Ekran",
     "price": 12500,
     "stock": 40,
-    "image": "https://images.unsplash.com/photo-1625842268584-8f3296236761?q=80&w=800&auto=format&fit=crop",
+    "image": "/products/lg-ultragear-27gp850.webp",
     "description": "27 inç QHD Nano IPS panel, 165 Hz tazeleme, 1 ms tepki süresi, HDR400."
   },
   {
@@ -374,7 +374,7 @@
     "category": "Monitör & Ekran",
     "price": 13900,
     "stock": 3,
-    "image": "https://images.unsplash.com/photo-1616763355548-1b606f439f86?q=80&w=800&auto=format&fit=crop",
+    "image": "/products/msi-optix-mag274qrf-qd.webp",
     "description": "27 inç QHD IPS panel, 165 Hz tazeleme, Quantum Dot renkler."
   },
   {
@@ -446,7 +446,7 @@
     "category": "Akıllı Saat",
     "price": 5400,
     "stock": 3,
-    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop",
+    "image": "/products/amazfit-gtr-4.webp",
     "description": "1.43 inç AMOLED ekran, çift bantlı GPS, 14 güne kadar pil ömrü."
   },
   {
@@ -518,7 +518,7 @@
     "category": "Aksesuar",
     "price": 4500,
     "stock": 3,
-    "image": "/placeholder.svg",
+    "image": "/products/anker-737-power-bank.webp",
     "description": "24000 mAh kapasite, 140 W çift yönlü hızlı şarj, dijital ekran."
   },
   {

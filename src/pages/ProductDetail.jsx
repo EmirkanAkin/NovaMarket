@@ -25,11 +25,11 @@ import { formatDate, formatMoney } from "../lib/format";
 
 const REVIEW_LIMIT = 20;
 
-function PhotoCredit({ author, license, page }) {
+function PhotoCredit({ author, license, page, note }) {
   return (
     <p className="muted px-4 py-2 text-xs">
       Fotoğraf:{" "}
-      <a href={page} target="_blank" rel="noreferrer" className="underline">{author}</a>, {license}
+      <a href={page} target="_blank" rel="noreferrer" className="underline">{author}</a>, {license}{note && `, ${note}`}
     </p>
   );
 }
