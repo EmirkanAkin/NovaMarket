@@ -15,8 +15,9 @@
     "test": "vitest run tests/unit",
     "test:emulator": "firebase emulators:exec --only firestore,auth --project demo-novamarket \"vitest run tests/emulator\"",
     "emulators": "firebase emulators:start --only firestore,auth --project demo-novamarket",
-    "seed": "node scripts/seed.mjs",
-    "make-admin": "node scripts/make-admin.mjs"
+    "deploy:rules": "node --env-file-if-exists=.env scripts/deploy-rules.mjs",
+    "seed": "node --env-file-if-exists=.env scripts/seed.mjs",
+    "make-admin": "node --env-file-if-exists=.env scripts/make-admin.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
