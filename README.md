@@ -1,123 +1,86 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
-  <img src="https://img.shields.io/badge/Vite-8.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
-  <img src="https://img.shields.io/badge/Firebase-12-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase" />
-  <img src="https://img.shields.io/badge/TailwindCSS-4.2-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="TailwindCSS v4" />
-  <img src="https://img.shields.io/badge/Framer_Motion-12-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
-</p>
+<div align="center">
 
-<h1 align="center">🛒 NovaMarket</h1>
-<h3 align="center">Yeni Nesil Teknoloji Ürünleri E-Ticaret Platformu</h3>
+<img src="public/favicon.svg" width="96" alt="NovaMarket logosu">
 
-<p align="center">
-  React 19, Vite 8 ve Firebase altyapısıyla geliştirilmiş, tam kapsamlı yönetim paneli,<br/>
-  gerçek zamanlı veritabanı ve canlı destek sistemi içeren modern bir e-ticaret deneyimi.
-</p>
+# NovaMarket
 
-<p align="center">
-  <a href="https://nova-market-jet.vercel.app/" target="_blank">
-    <img src="https://img.shields.io/badge/🚀_Canlı_Demo-nova--market--jet.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
-  </a>
-</p>
+**Fiyatı, stoğu ve bonusu sunucuda hesaplanan örnek teknoloji mağazası.**
 
----
+[![Canlı site](https://img.shields.io/badge/Canl%C4%B1%20site-nova--market--jet.vercel.app-4f39f6?logo=vercel&logoColor=white)](https://nova-market-jet.vercel.app)
+[![Testler](https://github.com/EmirkanAkin/NovaMarket/actions/workflows/ci.yml/badge.svg)](https://github.com/EmirkanAkin/NovaMarket/actions/workflows/ci.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green)](LICENSE)
 
-## 🚀 Proje Hakkında
+<img src="docs/media/home.webp" width="860" alt="NovaMarket ana sayfası">
 
-**NovaMarket**, oyuncular ve teknoloji tutkunlarına yönelik tasarlanmış modern bir e-ticaret web uygulamasıdır. Bilgisayar, akıllı telefon, oyuncu ekipmanı, monitör, akıllı saat ve aksesuar gibi kategorilerde geniş bir ürün yelpazesi sunmaktadır.
+</div>
 
-Proje; kullanıcı kimlik doğrulama, gerçek zamanlı sepet yönetimi, sipariş takibi, favori listesi, kullanıcı profil ve seviye sistemi, canlı destek sohbeti ve kapsamlı bir yönetim paneli gibi birçok gelişmiş özelliği bünyesinde barındırır.
+> Bu bir örnek projedir: gerçek ödeme alınmaz, kart bilgisi istenmez, ürün gönderilmez.
 
-### ✨ Tasarım Felsefesi
+## Neler yapar?
+- **Ürün bul:** Kategori, fiyat aralığı, sıralama ve Türkçe harflere duyarlı arama (`İPHONE` da bulur). Seçimler
+  adreste durur; bağlantıyı paylaşan aynı listeyi açar.
+- **Üye olmadan sepet:** Misafir sepeti giriş yapınca hesaba geçer. Üyenin sepeti ve favorileri her cihazında aynıdır.
+- **Güvenilir sipariş:** Tutar ve stok sipariş anında sunucuda yeniden okunur. Çift tıklama ikinci sipariş açmaz,
+  son ürünü aynı anda iki kişi alamaz.
+- **Bonus:** Teslim edilen siparişin %2'si hesaba yatar ve sonraki alışverişte kullanılır. İptalde stok ve harcanan
+  bonus geri döner.
+- **Yorum ve destek:** Kişi başına tek yorum, "satın aldı" işareti, yöneticinin yanıtladığı anlık destek sohbeti.
+- **Yönetim paneli:** Ürün, sipariş durumu, destek ve kampanya; hepsi site içinden.
+- **Koyu / açık tema**, telefona uygun düzen ve klavyeyle tam kullanım.
 
-- 🌗 **Koyu / Açık Tema** — Sistem teması algılama + manuel geçiş
-- 🎨 **Glassmorphism & Modern UI** — Backdrop-blur, gradient'ler ve yumuşak gölgeler
-- ⚡ **Micro-Animasyonlar** — Framer Motion ile sayfa geçişleri ve stagger animasyonları
-- 📱 **Tam Responsive** — Mobil bottom navigation + masaüstü sidebar düzeni
-- 🧩 **Code Splitting** — React.lazy + Suspense ile lazy loading
+## Görünüm
+| Koyu tema | Siparişi tamamlama |
+| --- | --- |
+| <img src="docs/media/dark.webp" alt="Koyu temada ürün listesi"> | <img src="docs/media/checkout.webp" alt="Sipariş sayfası"> |
+| **Sipariş takibi** | **Yönetim: destek** |
+| <img src="docs/media/orders.webp" alt="Sipariş takibi"> | <img src="docs/media/admin-chat.webp" alt="Yönetim panelinde destek sohbeti"> |
 
----
+## Nasıl çalışır?
+| Bölüm | Görevi |
+| --- | --- |
+| `src/` | React 19 arayüzü (Vite 8, Tailwind CSS 4) |
+| `api/` + `server/` | Vercel işlevleri: katalog, sipariş, yorum, hesap silme |
+| `shared/` | Arayüzün ve sunucunun ortak kullandığı fiyat, durum ve adres kuralları |
+| `firestore.rules` | Tarayıcıdan yapılan her okuma ve yazmanın sınırı |
 
-## 🎯 Öne Çıkan Özellikler
+Katalog 60 saniye boyunca Vercel'in önbelleğinden gelir; ziyaretçi sayısı Firestore okumasını artırmaz.
 
-### 🛍️ Müşteri Tarafı
-- **Ürün Listeleme & Filtreleme** — Kategori, fiyat aralığı ve arama ile dinamik filtreleme
-- **Alışveriş Sepeti** — Gerçek zamanlı Firestore senkronizasyonu
-- **Güvenli Ödeme** — Kart numarası formatlama, sipariş özeti, SSL göstergesi
-- **Sipariş Takibi** — 4 aşamalı görsel ilerleme çubuğu (Sipariş Alındı → Teslim Edildi)
-- **Kullanıcı Profili** — Seviye/XP sistemi, harcama istatistikleri
-- **Nova Bonus Cüzdanı** — Alışverişlerde %2 bonus kazanımı
-- **Canlı Destek** — Gerçek zamanlı sohbet widget'ı, otomatik bot + temsilci desteği
-- **Favoriler & Yorum Sistemi** — Favori listesi, yıldız puanlama ve ürün yorumları
+## Güvenlik ve gizlilik
+- Tarayıcı; siparişi, bakiyeyi, stoğu ya da ürün puanını doğrudan yazamaz. Bunları yalnız sunucu değiştirir.
+- Yönetici yetkisi veritabanındaki ayrı bir listeden okunur; hiçbir hesap kendini yönetici yapamaz.
+- Bir hesap günde en çok 10 sipariş verebilir. Site, içerik güvenliği başlıklarıyla (CSP) yayınlanır.
+- Hesabını silen kullanıcının sepeti, yorumları, sohbeti ve siparişlerindeki adı, e-postası ve adresi silinir.
 
-### 🔐 Yönetim Paneli
-- **Envanter Yönetimi** — Ürün CRUD işlemleri, kategori ve fiyat yönetimi
-- **Sipariş Takibi** — Durum güncelleme, ciro ve sipariş dashboard'u
-- **Canlı Sohbet Yönetimi** — Müşteri sohbetlerini takip etme ve yanıtlama
-
----
-
-## 🧰 Teknoloji Yığını
-
-| Katman | Teknolojiler |
-|---|---|
-| **Frontend** | React 19, React Router v7, Framer Motion |
-| **Styling** | TailwindCSS v4, Headless UI, Heroicons |
-| **Backend** | Firebase Auth, Cloud Firestore (realtime) |
-| **Build** | Vite 8, PostCSS, ESLint |
-| **Deploy** | Vercel |
-| **Diğer** | Swiper, react-hot-toast, reCAPTCHA |
-
----
-
-## 🏗 Proje Mimarisi
-
-```
-src/
-├── components/          # 15 yeniden kullanılabilir UI bileşeni
-│   ├── Navbar.jsx       # Navigasyon + kullanıcı menüsü
-│   ├── CartDrawer.jsx   # Sepet slide-over drawer
-│   ├── ChatWidget.jsx   # Canlı destek sohbet widget'ı
-│   ├── ProductCard.jsx  # Ürün kartı (favori, sepet, puan)
-│   ├── HeroBanner.jsx   # Hero banner + geri sayım
-│   └── ...
-│
-├── contexts/            # React Context API — Global State
-│   ├── AuthContext.jsx  # Firebase Auth oturum yönetimi
-│   ├── CartContext.jsx  # Firestore realtime sepet
-│   ├── ThemeContext.jsx # Dark / Light tema
-│   └── WishlistContext.jsx
-│
-├── pages/               # 15 sayfa (React.lazy ile lazy loaded)
-│   ├── Home.jsx         # Ana sayfa + filtreleme
-│   ├── ProductDetail.jsx # Ürün detay + yorumlar
-│   ├── Checkout.jsx     # Ödeme akışı
-│   ├── Profile.jsx      # Profil + seviye sistemi
-│   ├── Admin.jsx        # Yönetim paneli
-│   └── ...
-│
-├── firebase/            # Firebase yapılandırması
-├── utils/               # Yardımcı fonksiyonlar
-├── App.jsx              # Kök bileşen
-└── AnimatedRoutes.jsx   # AnimatePresence + route tanımları
-```
-
----
-
-## ⚙ Kurulum
+## Geliştirme
+Firebase hesabı açmadan, emülatörle çalıştırabilirsin. Node.js 22+, Java 25+ ve
+[Firebase CLI](https://firebase.google.com/docs/cli) gerekir.
 
 ```bash
-git clone https://github.com/kullanici-adi/NovaMarket.git
+git clone https://github.com/EmirkanAkin/NovaMarket.git
 cd NovaMarket
 npm install
-cp .env.example .env     # Firebase bilgilerinizi girin
-npm run dev              # → http://localhost:5173
+cp .env.example .env     # VITE_USE_EMULATORS=1 yap
+npm run emulators        # 1. terminal
+npm run dev              # 2. terminal → http://localhost:5173
 ```
 
-> 📌 Firebase yapılandırması için `.env.example` dosyasındaki alanları kendi [Firebase Console](https://console.firebase.google.com) bilgilerinizle doldurun.
+Emülatörü örnek ürünlerle doldurmak için:
 
----
+```bash
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed -- --campaign
+```
 
-<p align="center">
-  <sub>NovaMarket ile geleceğin alışveriş deneyimini bugünden yaşayın. 🚀</sub>
-</p>
+| Komut | İşi |
+| --- | --- |
+| `npm test` | Fiyat, arama ve doğrulama testleri |
+| `npm run test:emulator` | Güvenlik kuralları ve sunucu testleri |
+| `npm run lint` | Kod denetimi |
+
+### Kendi Firebase projenle yayınlama
+1. Firebase'de proje aç; **Authentication → E-posta/Şifre** ve **Firestore**'u etkinleştir.
+2. `.env.example` içindeki değerleri `.env`'e ve Vercel'in ortam değişkenlerine gir.
+3. `npm run deploy:rules` ile kuralları, `npm run seed -- --campaign` ile ürünleri yükle.
+4. Siteden kayıt ol, sonra `npm run make-admin -- e-posta@adresin` ile kendini yönetici yap.
+
+## Lisans
+[MIT](LICENSE) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin)
