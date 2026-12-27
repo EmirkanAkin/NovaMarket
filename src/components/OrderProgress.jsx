@@ -5,7 +5,7 @@ export default function OrderProgress({ status }) {
   if (status === "cancelled") return null;
   const current = ORDER_STEPS.indexOf(status);
   return (
-    <ol className="grid grid-cols-4">
+    <ol className="isolate grid grid-cols-4">
       {ORDER_STEPS.map((step, index) => {
         const done = index <= current;
         return (
@@ -14,7 +14,7 @@ export default function OrderProgress({ status }) {
               <span className={`absolute top-4 right-1/2 h-0.5 w-full ${done ? "bg-indigo-600" : "bg-gray-200 dark:bg-gray-700"}`} />
             )}
             <span
-              className={`relative flex size-8 items-center justify-center rounded-full text-xs font-bold ${
+              className={`relative z-1 flex size-8 items-center justify-center rounded-full text-xs font-bold ${
                 done ? "bg-indigo-600 text-white" : "bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-300"
               }`}
             >
