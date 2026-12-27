@@ -82,7 +82,7 @@ function ReviewForm({ productId, own, onSaved }) {
 }
 
 function Reviews({ product }) {
-  const { user, verified, isAdmin } = useAuth();
+  const { user, verified, isAdmin, isDemo } = useAuth();
   const uid = user?.uid;
   const { pathname } = useLocation();
   const [state, setState] = useState({ status: "loading", uid, items: [], own: null });
@@ -126,7 +126,11 @@ function Reviews({ product }) {
     <section className="mt-16 grid gap-8 lg:grid-cols-[2fr_3fr]">
       <div className="space-y-4">
         <h2 className="title text-2xl md:text-3xl">Yorumlar</h2>
-        {user && !verified ? (
+        {isDemo ? (
+          <p className="muted text-sm">
+            Deneme hesabıyla yorum yazılamaz. Bunun için <Link to="/register" className="font-bold text-indigo-600 underline dark:text-indigo-400">kendi hesabını aç</Link>.
+          </p>
+        ) : user && !verified ? (
           <VerifyEmail>Yorum yazmak için gerekir.</VerifyEmail>
         ) : user ? (
           state.status !== "loading" && state.uid === uid && <ReviewForm key={own?.id ?? "yeni"} productId={product.id} own={own} onSaved={load} />

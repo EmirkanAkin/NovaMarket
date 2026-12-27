@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CATEGORIES } from "../../../shared/validation";
 import EmptyState from "../../components/ui/EmptyState";
+import DemoStrip from "../../components/product/DemoStrip";
 import HeroBanner from "../../components/product/HeroBanner";
 import ProductCard, { ProductCardSkeleton } from "../../components/product/ProductCard";
 import { useCatalog } from "../../contexts/CatalogContext";
@@ -66,6 +67,8 @@ export default function Home() {
           scrollToProducts();
         }}
       />
+
+      <DemoStrip />
 
       <section id="urunler" className="scroll-mt-24 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">

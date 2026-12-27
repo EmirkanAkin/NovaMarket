@@ -2,6 +2,7 @@ import { InformationCircleIcon, ShoppingBagIcon } from "@heroicons/react/24/outl
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
+import { DEMO_ADDRESS } from "../../../shared/demo";
 import { quote } from "../../../shared/pricing";
 import { checkAddress } from "../../../shared/validation";
 import EmptyState from "../../components/ui/EmptyState";
@@ -21,7 +22,7 @@ const newRequestId = () => crypto.randomUUID();
 
 export default function Checkout() {
   useTitle("Siparişi tamamla");
-  const { name, balance, verified } = useAuth();
+  const { name, balance, verified, isDemo } = useAuth();
   const { ready, sellable } = useCart();
   const { campaign, reload } = useCatalog();
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ export default function Checkout() {
   const submit = async (event) => {
     event.preventDefault();
     if (sending) return;
-    const check = checkAddress(form);
+    const check = checkAddress(isDemo ? DEMO_ADDRESS : form);
     setErrors(check.errors);
     setFailure("");
     if (!check.ok) return;
@@ -94,18 +95,26 @@ export default function Checkout() {
           <VerifyEmail>Sipariş vermek için gerekir; bu sayfa açık kalsın.</VerifyEmail>
           <section className="card p-6">
             <h2 className="mb-5 text-lg font-bold">Teslimat</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Ad soyad" autoComplete="name" {...input("fullName")} />
-              <FormField label="Telefon" type="tel" autoComplete="tel" placeholder="05XX XXX XX XX" {...input("phone")} />
-              <FormField label="Şehir" autoComplete="address-level1" {...input("city")} />
-              <FormField className="sm:col-span-2" as="textarea" rows={3} label="Açık adres" autoComplete="street-address" placeholder="Mahalle, sokak, bina ve daire" {...input("line")} />
-            </div>
+            {isDemo ? (
+              <div className="text-sm leading-relaxed">
+                <p className="font-semibold">{DEMO_ADDRESS.fullName}, {DEMO_ADDRESS.phone}</p>
+                <p>{DEMO_ADDRESS.line}, {DEMO_ADDRESS.city}</p>
+                <p className="muted mt-3">Deneme siparişleri herkese açık panelde göründüğü için adres hazır gelir.</p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Ad soyad" autoComplete="name" {...input("fullName")} />
+                <FormField label="Telefon" type="tel" autoComplete="tel" placeholder="05XX XXX XX XX" {...input("phone")} />
+                <FormField label="Şehir" autoComplete="address-level1" {...input("city")} />
+                <FormField className="sm:col-span-2" as="textarea" rows={3} label="Açık adres" autoComplete="street-address" placeholder="Mahalle, sokak, bina ve daire" {...input("line")} />
+              </div>
+            )}
           </section>
           <section className="card p-6">
             <h2 className="mb-3 text-lg font-bold">Ödeme</h2>
             <p className="flex gap-3 rounded-2xl bg-indigo-50 p-4 text-sm leading-relaxed text-indigo-950 dark:bg-indigo-950/50 dark:text-indigo-100">
               <InformationCircleIcon className="size-5 shrink-0" />
-              Bu örnek bir mağaza. Gerçek ödeme alınmaz, kart bilgisi istenmez ve ürün gönderilmez. Adres için gerçek bilgi yazman gerekmez.
+              Bu örnek bir mağaza. Gerçek ödeme alınmaz, kart bilgisi istenmez ve ürün gönderilmez.{!isDemo && " Adres için gerçek bilgi yazman gerekmez."}
             </p>
             {balance > 0 && (
               <label className="mt-4 flex items-center gap-3 text-sm font-semibold">

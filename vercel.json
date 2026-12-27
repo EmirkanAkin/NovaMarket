@@ -2,7 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "regions": ["fra1"],
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/product/:id", "destination": "/api/page?id=:id" },
+    { "source": "/:page(favorites|cart|support|privacy|terms|login|register|reset-password|checkout|orders|profile|admin|panel)", "destination": "/index.html" },
+    { "source": "/:page(admin|panel)/:tab", "destination": "/index.html" }
+  ],
+  "crons": [{ "path": "/api/cleanup", "schedule": "10 21 * * *" }],
   "headers": [
     {
       "source": "/(.*)",

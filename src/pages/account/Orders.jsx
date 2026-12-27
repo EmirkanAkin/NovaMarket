@@ -3,6 +3,7 @@ import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/f
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
+import { ordersOf } from "../../../shared/demo";
 import { nextStatuses } from "../../../shared/orders";
 import EmptyState from "../../components/ui/EmptyState";
 import OrderProgress from "../../components/order/OrderProgress";
@@ -12,10 +13,12 @@ import StatusBadge from "../../components/order/StatusBadge";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../firebase/firestore";
 import { useTitle } from "../../lib/useTitle";
+import { useDemoClock } from "../../lib/useDemoClock";
 import { request } from "../../lib/api";
 import { formatDate, formatMoney, orderCode } from "../../lib/format";
 
 const PAGE = 10;
+const NONE = [];
 
 function Order({ order }) {
   const [cancelling, setCancelling] = useState(false);
@@ -75,22 +78,27 @@ function Order({ order }) {
 
 export default function Orders() {
   useTitle("Siparişlerim");
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const [size, setSize] = useState(PAGE);
   const [state, setState] = useState({ status: "loading", orders: [] });
 
   useEffect(
     () =>
       onSnapshot(
-        query(collection(db, "orders"), where("userId", "==", user.uid), orderBy("createdAt", "desc"), limit(size)),
-        (snapshot) => setState({ status: "ready", orders: snapshot.docs.map((item) => ({ id: item.id, ...item.data() })) }),
+        // Deneme hesabı günde en çok 10 sipariş verebilir; sıralamayı sunucuya yaptırmaya değmez.
+        query(collection(db, ordersOf(user.uid)), where("userId", "==", user.uid), ...(isDemo ? [] : [orderBy("createdAt", "desc")]), limit(size)),
+        (snapshot) => {
+          const orders = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+          setState({ status: "ready", orders: orders.sort((a, b) => b.createdAt - a.createdAt) });
+        },
         (error) => {
           console.error(error);
           setState({ status: "error", orders: [] });
         },
       ),
-    [user.uid, size],
+    [user.uid, isDemo, size],
   );
+  useDemoClock(isDemo ? state.orders : NONE);
 
   if (state.status === "loading") return <Spinner />;
   return (
@@ -102,8 +110,14 @@ export default function Orders() {
           <Link to="/" className="btn btn-primary">Ürünlere bak</Link>
         </EmptyState>
       )}
+      {isDemo && state.orders.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-indigo-50 p-4 text-sm text-indigo-950 dark:bg-indigo-950/50 dark:text-indigo-100">
+          <p className="min-w-60 flex-1">Deneme siparişi yaklaşık bir dakikada kendiliğinden teslim edilir. Aynı anda mağaza tarafında da görünür.</p>
+          <Link to="/panel/orders" className="btn btn-primary">Yönetim panelinde gör</Link>
+        </div>
+      )}
       <ul className="space-y-6">{state.orders.map((order) => <Order key={order.id} order={order} />)}</ul>
-      {state.orders.length === size && (
+      {state.orders.length === size && !isDemo && (
         <button type="button" onClick={() => setSize(size + PAGE)} className="btn btn-quiet mx-auto mt-6 flex">Daha eski siparişler</button>
       )}
     </div>

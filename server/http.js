@@ -1,3 +1,4 @@
+import { isDemoId, isDemoOver } from "../shared/demo.js";
 import { ApiError } from "./errors.js";
 import { firebase } from "./firebase.js";
 
@@ -10,6 +11,9 @@ export function send(res, status, body, headers = {}) {
   for (const [key, value] of Object.entries(headers)) res.setHeader(key, value);
   res.end(JSON.stringify(body));
 }
+
+/** Vercel bu başlığı kendisi yazar; ziyaretçinin gönderdiği değer buraya ulaşmaz. */
+export const visitorIp = (req) => req.headers["x-real-ip"] ?? req.socket?.remoteAddress ?? "";
 
 async function readBody(req) {
   if (req.body !== undefined) {
@@ -36,8 +40,11 @@ async function authenticate(req) {
   } catch {
     throw new ApiError(401, "bad_token", "Oturumun sona ermiş. Yeniden giriş yap.");
   }
+  const demo = isDemoId(claims.uid);
+  if (demo && isDemoOver(claims.uid)) throw new ApiError(401, "demo_over", "Deneme hesabının süresi doldu. Yeniden dene.");
   return {
     uid: claims.uid,
+    demo,
     email: claims.email ?? "",
     verified: claims.email_verified === true,
     authTime: claims.auth_time ?? 0,
@@ -68,7 +75,7 @@ export function endpoint(handlers) {
           throw new ApiError(400, "bad_json", "İstek okunamadı.");
         }
       }
-      const { status = 200, data, headers } = await handler.run({ db: firebase().db, user, body });
+      const { status = 200, data, headers } = await handler.run({ db: firebase().db, user, body, req });
       send(res, status, data, headers);
     } catch (error) {
       if (error instanceof ApiError) {

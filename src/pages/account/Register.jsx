@@ -11,13 +11,13 @@ import { nextPath } from "../../lib/nextPath";
 
 export default function Register() {
   useTitle("Hesap oluştur");
-  const { user, signup } = useAuth();
+  const { user, isDemo, signup } = useAuth();
   const [params] = useSearchParams();
   const [form, setForm] = useState({ name: "", email: "", password: "", repeat: "" });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
-  if (user && !sending) return <Navigate to={nextPath(params)} replace />;
+  if (user && !isDemo && !sending) return <Navigate to={nextPath(params)} replace />;
 
   const input = (key) => ({ value: form[key], required: true, onChange: (event) => setForm({ ...form, [key]: event.target.value }) });
   const submit = async (event) => {

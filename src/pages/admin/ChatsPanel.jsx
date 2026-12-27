@@ -1,15 +1,12 @@
 import {
   collection, doc, getDocs, limit, limitToLast, onSnapshot, orderBy, query, serverTimestamp, updateDoc, writeBatch,
 } from "firebase/firestore";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { ChatList, Messages } from "../../components/admin/ChatViews";
 import FormError from "../../components/ui/FormError";
 import Spinner from "../../components/ui/Spinner";
 import { db } from "../../firebase/firestore";
-import { formatTime } from "../../lib/format";
-
-const STATUS = { open: "Yanıt bekliyor", answered: "Yanıtlandı", resolved: "Çözüldü" };
-const DOT = { open: "bg-red-500", answered: "bg-amber-500", resolved: "bg-green-500" };
 
 async function removeChat(id) {
   // Bir toplu işlem en fazla 500 belge silebilir.
@@ -26,7 +23,6 @@ async function removeChat(id) {
 function Conversation({ chat, onRemoved }) {
   const [messages, setMessages] = useState(null);
   const [reply, setReply] = useState("");
-  const list = useRef(null);
 
   useEffect(
     () =>
@@ -37,9 +33,6 @@ function Conversation({ chat, onRemoved }) {
       ),
     [chat.id],
   );
-  useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [messages]);
 
   const send = async (event) => {
     event.preventDefault();
@@ -78,16 +71,7 @@ function Conversation({ chat, onRemoved }) {
           <button type="button" onClick={remove} className="btn btn-danger">Sil</button>
         </div>
       </header>
-      <ul ref={list} className="grow space-y-3 overflow-y-auto bg-gray-50 p-4 dark:bg-gray-950">
-        {messages?.map((message) => (
-          <li key={message.id} className={`flex flex-col ${message.sender === "admin" ? "items-end" : "items-start"}`}>
-            <p className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm break-words whitespace-pre-wrap ${message.sender === "admin" ? "bg-indigo-600 text-white" : "bg-white shadow-sm dark:bg-gray-800"}`}>
-              {message.text}
-            </p>
-            <span className="muted mt-1 text-xs">{formatTime(message.createdAt)}</span>
-          </li>
-        ))}
-      </ul>
+      <Messages messages={messages} />
       <form onSubmit={send} className="flex gap-2 p-3">
         <input value={reply} onChange={(event) => setReply(event.target.value)} maxLength={1000} aria-label="Yanıtın" placeholder="Yanıt yaz…" className="field" />
         <button type="submit" disabled={!reply.trim()} className="btn btn-primary">Gönder</button>
@@ -117,25 +101,7 @@ export default function ChatsPanel() {
   const chat = chats.find((item) => item.id === selected) ?? chats[0];
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
-      <ul className="card max-h-[34rem] divide-y divide-gray-200 overflow-y-auto dark:divide-gray-800">
-        {chats.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              onClick={() => setSelected(item.id)}
-              aria-current={item.id === chat.id}
-              className={`w-full p-4 text-left ${item.id === chat.id ? "bg-indigo-50 dark:bg-indigo-950/40" : "hover:bg-gray-50 dark:hover:bg-gray-800/50"}`}
-            >
-              <span className="flex items-center gap-2 text-sm font-bold">
-                <span className={`size-2 shrink-0 rounded-full ${DOT[item.status]}`} />
-                <span className="truncate">{item.userEmail}</span>
-              </span>
-              <span className="muted mt-1 block truncate text-sm">{item.lastText}</span>
-              <span className="muted mt-1 block text-xs">{STATUS[item.status]} · {formatTime(item.lastAt)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ChatList chats={chats} selected={chat.id} onSelect={setSelected} />
       <Conversation key={chat.id} chat={chat} onRemoved={() => setSelected(null)} />
     </div>
   );

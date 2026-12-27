@@ -12,7 +12,7 @@ const navLink = ({ isActive }) =>
   `text-sm font-bold transition-colors hover:text-indigo-600 dark:hover:text-indigo-400 ${isActive ? "text-indigo-600 dark:text-indigo-400" : "muted"}`;
 
 function AccountMenu() {
-  const { user, name, isAdmin, balance, logout } = useAuth();
+  const { user, name, isAdmin, isDemo, balance, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   const navigate = useNavigate();
@@ -33,6 +33,7 @@ function AccountMenu() {
     { to: "/profile", label: "Profilim", icon: UserIcon },
     { to: "/orders", label: "Siparişlerim", icon: ClipboardDocumentListIcon },
     { to: "/favorites", label: "Favorilerim", icon: HeartIcon },
+    ...(isDemo ? [{ to: "/panel", label: "Yönetim paneli", icon: Cog6ToothIcon }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "Yönetim paneli", icon: Cog6ToothIcon }] : []),
   ];
   const item = "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-indigo-50 dark:hover:bg-gray-800";
@@ -47,7 +48,7 @@ function AccountMenu() {
         <div className="card absolute top-full right-0 z-10 mt-2 w-64 p-2 shadow-2xl">
           <div className="mb-1 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
             <p className="truncate font-bold">{name || "Hesabım"}</p>
-            <p className="muted truncate text-xs">{user.email}</p>
+            <p className="muted truncate text-xs">{isDemo ? "Gece silinir" : user.email}</p>
             <p className="mt-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">Bonus: {formatMoney(balance)}</p>
           </div>
           {links.map(({ to, label, icon: Icon }) => (

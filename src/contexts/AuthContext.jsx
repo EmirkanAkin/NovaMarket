@@ -1,14 +1,16 @@
 import {
   createUserWithEmailAndPassword, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential,
-  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
+  sendEmailVerification, sendPasswordResetEmail, signInWithCustomToken, signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
 } from "firebase/auth";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { isDemoId, isDemoOver } from "../../shared/demo";
 import { auth } from "../firebase/app";
+import { request } from "../lib/api";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
-const signedOut = { user: null, name: "", verified: false, isAdmin: false, adminKnown: true, account: null };
+const signedOut = { user: null, name: "", verified: false, isDemo: false, isAdmin: false, adminKnown: true, account: null };
 
 async function confirmPassword(password) {
   const { currentUser } = auth;
@@ -25,6 +27,11 @@ const actions = {
   },
   sendVerification: () => sendEmailVerification(auth.currentUser),
   login: (email, password) => signInWithEmailAndPassword(auth, email, password),
+  /** Üyelik istemeyen, gece silinen hesap. Sipariş verebilir; yorum ve mesaj yazamaz. */
+  async startDemo() {
+    const { token } = await request("demo", { method: "POST", body: {} });
+    await signInWithCustomToken(auth, token);
+  },
   logout: () => signOut(auth),
   resetPassword: (email) => sendPasswordResetEmail(auth, email),
   async changePassword(current, next) {
@@ -45,19 +52,24 @@ export function AuthProvider({ children }) {
         setSession({ ...signedOut, loading: false });
         return;
       }
+      const isDemo = isDemoId(user.uid);
+      if (isDemo && isDemoOver(user.uid)) {
+        signOut(auth);
+        return;
+      }
       let active = true;
       let stop = () => {};
       stopAccount = () => {
         active = false;
         stop();
       };
-      setSession({ user, name: user.displayName ?? "", verified: user.emailVerified, isAdmin: false, adminKnown: false, account: null, loading: false });
+      setSession({ user, isDemo, name: isDemo ? "Deneme hesabı" : user.displayName ?? "", verified: isDemo || user.emailVerified, isAdmin: false, adminKnown: isDemo, account: null, loading: false });
       const update = (changes) => active && setSession((previous) => ({ ...previous, ...changes }));
       import("../firebase/account")
         .then(async ({ readIsAdmin, watchAccount }) => {
           if (!active) return;
           stop = watchAccount(user.uid, (account) => update({ account }), (error) => console.error("Hesap okunamadı", error));
-          update({ isAdmin: await readIsAdmin(user.uid), adminKnown: true });
+          if (!isDemo) update({ isAdmin: await readIsAdmin(user.uid), adminKnown: true });
         })
         .catch((error) => {
           console.error("Hesap okunamadı", error);

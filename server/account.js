@@ -1,11 +1,12 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { ApiError } from "./errors.js";
+import { ApiError, refuseDemo } from "./errors.js";
 import { deleteReview } from "./reviews.js";
 
 const RECENT_LOGIN = 5 * 60;
 
 /** Hesabı ve kişisel verileri siler. Siparişler ciro için kalır, kişisel alanları temizlenir. */
 export async function deleteAccount(db, auth, user, now = Date.now()) {
+  refuseDemo(user);
   if (now / 1000 - user.authTime > RECENT_LOGIN) throw new ApiError(401, "login_again", "Güvenlik için şifreni yeniden yaz.");
   if (await user.isAdmin()) throw new ApiError(409, "admin_account", "Yönetici hesabı buradan silinemez.");
 

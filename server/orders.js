@@ -1,13 +1,14 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { turkeyDay } from "../shared/day.js";
+import { DEMO_ADDRESS, isDemoOver, ordersOf } from "../shared/demo.js";
 import { nextStatuses } from "../shared/orders.js";
 import { MAX_LINES, MAX_QUANTITY, quote, roundMoney } from "../shared/pricing.js";
 import { checkAddress } from "../shared/validation.js";
 import { toCampaign, toProduct } from "./catalog.js";
+import { soldToday } from "./demo.js";
 import { ApiError, requireVerified } from "./errors.js";
 
 export const DAILY_ORDER_LIMIT = 10;
-// Türkiye yıl boyu UTC+3; sipariş hakkı gece yarısı Türkiye saatiyle yenilenir.
-const TURKEY_OFFSET = 3 * 3_600_000;
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 function readLines(input) {
@@ -37,21 +38,23 @@ async function readLeftover(db, tx, cartRef, lines) {
 /**
  * Siparişi tek işlemde yazar: fiyat, stok, bonus bakiyesi ve günlük sınır sunucuda okunur.
  * `requestId` belge kimliğinin parçasıdır; aynı istek iki kez gelirse ikinci sipariş oluşmaz.
+ * Deneme hesabı aynı yoldan geçer; yalnız siparişi ve stoğu ayrı tutulur (`demo/shop`), adresi sabittir.
  */
 export async function createOrder(db, user, body, now = Date.now()) {
-  requireVerified(user);
+  if (!user.demo) requireVerified(user);
   const lines = readLines(body.items);
   if (typeof body.requestId !== "string" || !ID.test(body.requestId)) {
     throw new ApiError(400, "bad_request_id", "İstek okunamadı.");
   }
-  const { address, errors, ok } = checkAddress(body.address);
+  const { address, errors, ok } = checkAddress(user.demo ? DEMO_ADDRESS : body.address);
   if (!ok) throw new ApiError(400, "bad_address", "Teslimat bilgilerini kontrol et.", errors);
 
-  const orderRef = db.doc(`orders/${user.uid}_${body.requestId}`);
+  const orderRef = db.doc(`${ordersOf(user.uid)}/${user.uid}_${body.requestId}`);
   const userRef = db.doc(`users/${user.uid}`);
   const cartRef = db.doc(`carts/${user.uid}`);
   const productRefs = [...lines.keys()].map((id) => db.doc(`products/${id}`));
-  const day = new Date(now + TURKEY_OFFSET).toISOString().slice(0, 10);
+  const shopRef = db.doc("demo/shop");
+  const day = turkeyDay(now);
 
   return db.runTransaction(async (tx) => {
     const [order, account, campaignDoc, ...productDocs] = await tx.getAll(
@@ -59,9 +62,11 @@ export async function createOrder(db, user, body, now = Date.now()) {
     );
     if (order.exists) return { id: order.id, total: order.get("total"), repeated: true };
 
+    const sold = user.demo ? soldToday(await tx.get(shopRef), day) : {};
     const products = productDocs.map((snapshot) => {
       if (!snapshot.exists) throw new ApiError(409, "product_gone", "Sepetindeki bir ürün artık satışta değil.", { id: snapshot.id });
       const product = toProduct(snapshot);
+      product.stock -= sold[product.id] ?? 0;
       if (product.stock < lines.get(product.id)) {
         throw new ApiError(
           409, "out_of_stock",
@@ -105,8 +110,11 @@ export async function createOrder(db, user, body, now = Date.now()) {
       createdAt: at,
       updatedAt: at,
     });
-    for (const product of products) {
-      tx.update(db.doc(`products/${product.id}`), { stock: FieldValue.increment(-lines.get(product.id)) });
+    if (user.demo) {
+      for (const { id } of products) sold[id] = (sold[id] ?? 0) + lines.get(id);
+      tx.set(shopRef, { day, sold });
+    } else {
+      for (const { id } of products) tx.update(db.doc(`products/${id}`), { stock: FieldValue.increment(-lines.get(id)) });
     }
     tx.set(userRef, {
       email: user.email,
@@ -127,7 +135,7 @@ export async function changeOrderStatus(db, user, body, now = Date.now()) {
     throw new ApiError(400, "bad_order", "Sipariş okunamadı.");
   }
   const admin = await user.isAdmin();
-  const orderRef = db.doc(`orders/${orderId}`);
+  const orderRef = db.doc(`${ordersOf(orderId)}/${orderId}`);
 
   return db.runTransaction(async (tx) => {
     const order = await tx.get(orderRef);
@@ -143,7 +151,14 @@ export async function changeOrderStatus(db, user, body, now = Date.now()) {
 
     const accountRef = db.doc(`users/${data.userId}`);
     let restock = [];
-    if (status === "cancelled") {
+    let shop = null;
+    if (status === "cancelled" && ordersOf(orderId) === "demoOrders") {
+      const day = turkeyDay(now);
+      const sold = soldToday(await tx.get(db.doc("demo/shop")), day);
+      // Dünkü siparişin stoğu gece yarısı zaten yenilendi.
+      if (!isDemoOver(orderId, now)) for (const { id, quantity } of data.items) sold[id] = Math.max(0, (sold[id] ?? 0) - quantity);
+      shop = { day, sold };
+    } else if (status === "cancelled") {
       const refs = data.items.map((item) => db.doc(`products/${item.id}`));
       const snapshots = await tx.getAll(...refs);
       restock = snapshots.flatMap((snapshot, index) => (snapshot.exists ? [[refs[index], data.items[index].quantity]] : []));
@@ -151,6 +166,7 @@ export async function changeOrderStatus(db, user, body, now = Date.now()) {
 
     const at = Timestamp.fromMillis(now);
     tx.update(orderRef, { status, updatedAt: at, history: [...(data.history ?? []), { status, at }] });
+    if (shop) tx.set(db.doc("demo/shop"), shop);
     for (const [ref, quantity] of restock) tx.update(ref, { stock: FieldValue.increment(quantity) });
     if (status === "delivered") {
       tx.set(accountRef, {

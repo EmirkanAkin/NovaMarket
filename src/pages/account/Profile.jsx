@@ -108,7 +108,7 @@ function DeleteAccount() {
 
 export default function Profile() {
   useTitle("Profilim");
-  const { user, name, balance, account } = useAuth();
+  const { user, name, balance, account, isDemo } = useAuth();
   const spent = account?.totalSpent ?? 0;
   const { level, next, progress } = levelFor(spent);
   const stats = [
@@ -125,7 +125,7 @@ export default function Profile() {
           </span>
           <div className="min-w-0">
             <h1 className="title truncate text-2xl md:text-3xl">{name || "Profilim"}</h1>
-            <p className="muted truncate text-sm">{user.email}</p>
+            <p className="muted truncate text-sm">{isDemo ? "Gece silinir" : user.email}</p>
           </div>
         </div>
         <div>
@@ -148,11 +148,18 @@ export default function Profile() {
         <Link to="/orders" className="btn btn-quiet w-fit">Siparişlerimi gör</Link>
       </div>
       <VerifyEmail className="mb-6">Sipariş ve yorum için gerekir.</VerifyEmail>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <NameForm key={name} />
-        <PasswordForm />
-        <DeleteAccount />
-      </div>
+      {isDemo ? (
+        <section className="card flex flex-wrap items-center justify-between gap-4 p-6">
+          <p className="min-w-60 flex-1 text-sm">Bu hesap ve siparişleri gece silinir. Yorum yazmak ve destek ekibine ulaşmak için kendi hesabını aç.</p>
+          <Link to="/register" className="btn btn-primary">Hesap oluştur</Link>
+        </section>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <NameForm key={name} />
+          <PasswordForm />
+          <DeleteAccount />
+        </div>
+      )}
     </>
   );
 }

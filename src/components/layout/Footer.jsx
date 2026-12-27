@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const COLUMNS = [
   { title: "Alışveriş", links: [["/", "Tüm ürünler"], ["/cart", "Sepetim"], ["/favorites", "Favorilerim"], ["/orders", "Siparişlerim"]] },
-  { title: "Destek", links: [["/support", "Yardım merkezi"], ["/support#sss", "Sık sorulanlar"]] },
+  { title: "Destek", links: [["/support", "Yardım merkezi"], ["/support#sss", "Sık sorulanlar"], ["/panel", "Yönetim panelini gez"]] },
   { title: "Yasal", links: [["/privacy", "Gizlilik"], ["/terms", "Kullanım koşulları"]] },
 ];
 

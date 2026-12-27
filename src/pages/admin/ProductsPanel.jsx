@@ -3,12 +3,12 @@ import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, runTran
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { CATEGORIES } from "../../../shared/validation";
+import ProductLine from "../../components/admin/ProductLine";
 import FormError from "../../components/ui/FormError";
 import FormField from "../../components/ui/FormField";
-import ProductImage from "../../components/product/ProductImage";
 import Spinner from "../../components/ui/Spinner";
 import { db } from "../../firebase/firestore";
-import { formatMoney, searchKey } from "../../lib/format";
+import { searchKey } from "../../lib/format";
 import { productChanges } from "../../lib/productForm";
 
 /** Kaydı sunucudaki son hâlin üstüne işler: form açıkken satılan ürünün stoğu geri gelmez. */
@@ -131,17 +131,10 @@ export default function ProductsPanel() {
         </div>
         <ul className="card divide-y divide-gray-200 dark:divide-gray-800">
           {visible.map((product) => (
-            <li key={product.id} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-              <ProductImage src={product.image} alt="" width={56} className="size-14 shrink-0 rounded-xl" />
-              <div className="min-w-0 grow">
-                <p className="truncate font-bold">{product.name}</p>
-                <p className="muted text-sm">
-                  {formatMoney(product.price)} · <span className={product.stock > 0 ? "" : "font-bold text-red-600 dark:text-red-400"}>{product.stock} adet</span>
-                </p>
-              </div>
+            <ProductLine key={product.id} product={product}>
               <button type="button" onClick={() => open(product)} aria-label={`${product.name} düzenle`} className="icon-btn"><PencilSquareIcon className="size-5" /></button>
               <button type="button" onClick={() => remove(product)} aria-label={`${product.name} sil`} className="icon-btn hover:text-red-600"><TrashIcon className="size-5" /></button>
-            </li>
+            </ProductLine>
           ))}
           {visible.length === 0 && <li className="muted p-6 text-center text-sm">Ürün yok.</li>}
         </ul>

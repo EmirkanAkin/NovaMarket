@@ -30,8 +30,9 @@ function Bubble({ message }) {
 }
 
 export default function ChatPanel({ onClose }) {
-  const { user } = useAuth();
-  const uid = user?.uid;
+  const { user, isDemo } = useAuth();
+  // Deneme hesabı ekibe yazamaz; misafir gibi yalnız hazır yanıtları görür.
+  const uid = isDemo ? undefined : user?.uid;
   const [remote, setRemote] = useState([]);
   const [local, setLocal] = useState([]);
   const [input, setInput] = useState("");
@@ -69,7 +70,7 @@ export default function ChatPanel({ onClose }) {
         { id: `${now}-user`, sender: "user", text, createdAt: now },
         {
           id: `${now}-bot`, sender: "bot", createdAt: now + 1,
-          text: reply ?? "Bunu ben yanıtlayamıyorum. Destek ekibine yazmak için giriş yapmalısın.",
+          text: reply ?? "Bunu ben yanıtlayamıyorum. Destek ekibine yazmak için kendi hesabınla giriş yapmalısın.",
         },
       ]);
       return;
@@ -106,7 +107,7 @@ export default function ChatPanel({ onClose }) {
     >
       <header className="bg-indigo-600 px-5 py-4 text-white">
         <h2 className="font-bold">Destek</h2>
-        <p className="text-xs text-indigo-100">Mesajın kaydedilir; ekip yanıtlayınca burada görürsün.</p>
+        <p className="text-xs text-indigo-100">{uid ? "Mesajın kaydedilir; ekip yanıtlayınca burada görürsün." : "Sık sorulanlara hemen yanıt verir."}</p>
       </header>
       <ul className="grow space-y-3 overflow-y-auto p-4" aria-live="polite">
         {messages.length === 0 && (
@@ -117,7 +118,7 @@ export default function ChatPanel({ onClose }) {
       </ul>
       {!uid && (
         <p className="muted px-4 pb-2 text-xs">
-          Ekiple yazışmak için <Link to="/login" onClick={onClose} className="font-bold text-indigo-600 underline dark:text-indigo-400">giriş yap</Link>.
+          Ekiple yazışmak için <Link to="/login" onClick={onClose} className="font-bold text-indigo-600 underline dark:text-indigo-400">{isDemo ? "kendi hesabınla giriş yap" : "giriş yap"}</Link>.
         </p>
       )}
       {error && <p role="alert" className="px-4 pb-2 text-xs text-red-600 dark:text-red-400">{error}</p>}

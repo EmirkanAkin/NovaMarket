@@ -1,6 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
+import { readFile, writeFile } from "node:fs/promises";
+import { notFoundPage } from "./server/page.js";
 import { emulatorsOn } from "./shared/emulator.js";
 
 /** `npm run dev` sırasında /api isteklerini Vercel'deki aynı dosyalarla karşılar. */
@@ -22,6 +24,17 @@ function localApi() {
   };
 }
 
+/** Vercel tanımadığı adreste 404.html dosyasını 404 koduyla verir; site içinde yine "Bu sayfa yok" ekranı açılır. */
+function notFound() {
+  return {
+    name: "not-found",
+    apply: "build",
+    async writeBundle({ dir }) {
+      await writeFile(`${dir}/404.html`, notFoundPage(await readFile(`${dir}/index.html`, "utf8")));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const emulated = emulatorsOn(env.VITE_USE_EMULATORS);
@@ -34,6 +47,6 @@ export default defineConfig(({ mode }) => {
   }
   process.env.FIREBASE_SERVICE_ACCOUNT ??= env.FIREBASE_SERVICE_ACCOUNT;
   return {
-    plugins: [react(), tailwindcss(), localApi()],
+    plugins: [react(), tailwindcss(), localApi(), notFound()],
   };
 });

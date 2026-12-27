@@ -13,6 +13,9 @@ import Spinner from "../ui/Spinner";
 export default function Layout() {
   const [cartOpen, setCartOpen] = useState(false);
   const { pathname } = useLocation();
+  // Panellerin sekmeleri aynı sayfadır: geçişte veriler yeniden indirilmez.
+  const panel = /^\/(admin|panel)(?=\/|$)/.exec(pathname)?.[0];
+  const page = panel ?? pathname;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -22,9 +25,9 @@ export default function Layout() {
       <ScrollToTop />
       <Navbar onCartOpen={() => setCartOpen(true)} />
       <main id="icerik" className="mx-auto w-full max-w-7xl grow px-4 py-8 pb-28 sm:px-6 md:py-12">
-        <ErrorBoundary key={pathname}>
+        <ErrorBoundary key={page}>
           <Suspense fallback={<Spinner />}>
-            <m.div key={pathname.startsWith("/admin") ? "/admin" : pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+            <m.div key={page} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
               <Outlet />
             </m.div>
           </Suspense>
@@ -33,7 +36,7 @@ export default function Layout() {
       <Footer />
       <BottomNav />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-      {!pathname.startsWith("/admin") && (
+      {!panel && (
         <ErrorBoundary silent>
           <ChatWidget />
         </ErrorBoundary>

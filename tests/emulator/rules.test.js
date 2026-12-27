@@ -54,6 +54,27 @@ describe("sipariş", () => {
   });
 });
 
+describe("deneme mağazası", () => {
+  const demo = () => env.authenticatedContext("demo-2026-01-05-abc", {}).firestore();
+  it("siparişlerini herkes sınırlı okur, kimse yazamaz", async () => {
+    await assertSucceeds(getDocs(query(collection(guest(), "demoOrders"), limit(50))));
+    await assertFails(getDocs(collection(guest(), "demoOrders")));
+    await assertSucceeds(getDoc(doc(guest(), "demo/shop")));
+    await assertFails(setDoc(doc(demo(), "demoOrders/x"), { total: 1 }));
+    await assertFails(setDoc(doc(demo(), "demo/shop"), { sold: {} }));
+    await assertFails(getDoc(doc(guest(), "demoVisits/x")));
+    await assertFails(getDocs(query(collection(demo(), "orders"), limit(5))));
+    await assertFails(setDoc(doc(demo(), "users/demo-2026-01-05-abc"), { walletBalance: 999 }));
+  });
+  it("sepetini kullanır, destek ekibine yazamaz", async () => {
+    const db = demo();
+    await assertSucceeds(setDoc(doc(db, "carts/demo-2026-01-05-abc"), { items: { kablo: 1 } }));
+    const batch = writeBatch(db);
+    batch.set(doc(db, "chats/demo-2026-01-05-abc"), { userEmail: "x@y.z", status: "open", lastText: "a", lastSender: "user", lastAt: serverTimestamp() });
+    await assertFails(batch.commit());
+  });
+});
+
 describe("ürün", () => {
   it("herkes tek ürünü okur, yalnız yönetici değiştirir", async () => {
     await assertSucceeds(getDoc(doc(guest(), "products/kablo")));

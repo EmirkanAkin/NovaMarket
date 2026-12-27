@@ -65,6 +65,15 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
+    // Deneme mağazası herkese açık panelde görünür. İçinde kişisel bilgi yoktur: adresi ve adı sunucu sabit yazar.
+    match /demoOrders/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+    }
+    match /demo/shop {
+      allow get: if true;
+    }
+
     match /users/{uid} {
       allow get: if isSelf(uid) || isAdmin();
     }

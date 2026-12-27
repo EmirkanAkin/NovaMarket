@@ -26,13 +26,16 @@
 - **Bonus:** Teslim edilen siparişin %2'si hesabına yatar, sonraki alışverişte kullanılır. İptalde stok ve harcanan bonus
   geri döner.
 - **Yorum ve destek:** Kişi başına tek yorum, "satın aldı" işareti ve yöneticinin yanıtladığı anlık destek sohbeti.
-- **Yönetim paneli:** Ürün, sipariş, destek ve kampanya; hepsi site içinden.
+- **Yönetim paneli:** Ciro özeti, ürün, sipariş, destek ve kampanya; hepsi site içinden.
+  [Yalnız gösteren hâli](https://nova-market-jet.vercel.app/panel) herkese açık.
 - **Koyu / açık tema**, telefona uygun düzen ve klavyeyle tam kullanım.
 
 ## Nasıl denenir?
-1. **[Siteyi aç](https://nova-market-jet.vercel.app)**, üye olmadan gez ve sepetini doldur.
-2. Sipariş vermek için kayıt ol ve e-postana gelen bağlantıya bas. Adrese gerçek bilgi yazman gerekmez.
-3. Siparişini **Hesabım** bölümünden izle.
+1. **[Siteyi aç](https://nova-market-jet.vercel.app)** ve **Deneme hesabıyla gir** de; e-posta ya da şifre istemez.
+2. Sepetine bir ürün ekle, siparişi onayla. Adres hazır gelir.
+3. **Yönetim panelinde gör** de: siparişin listenin başındadır ve bir dakika içinde teslim edilir.
+
+Deneme hesapları ve siparişleri her gece silinir. Yorum yazmak için kendi hesabını açabilirsin.
 
 ## Görünüm
 | Koyu tema | Ürün sayfası |
@@ -40,13 +43,14 @@
 | <img src="docs/media/dark.webp" alt="Koyu temada ürün listesi"> | <img src="docs/media/product.webp" alt="İndirimli ürün, bonus ve yorumlar"> |
 | **Siparişi tamamlama** | **Sipariş takibi** |
 | <img src="docs/media/checkout.webp" alt="Teslimat bilgileri ve sipariş özeti"> | <img src="docs/media/orders.webp" alt="Kargodaki siparişin adımları"> |
-| **Yönetim: ürünler** | **Yönetim: destek** |
-| <img src="docs/media/admin.webp" alt="Ürün ekleme ve stok listesi"> | <img src="docs/media/admin-chat.webp" alt="Müşteriyle destek sohbeti"> |
+| **Yönetim: özet** | **Yönetim: destek** |
+| <img src="docs/media/panel.webp" alt="Ciro grafiği, sipariş sayısı ve stoğu azalan ürünler"> | <img src="docs/media/panel-support.webp" alt="Müşterilerle destek sohbetleri"> |
 
 ## Güvenlik ve gizlilik
 - Siparişi, bakiyeyi, stoğu ve ürün puanını tarayıcı değil, yalnız sunucu değiştirir.
 - Yönetici yetkisi ayrı bir listeden okunur; hiçbir hesap kendini yönetici yapamaz.
 - Sipariş ve yorum için e-posta doğrulanır; bir hesap günde en çok 10 sipariş verebilir.
+- Deneme hesabının siparişi ve stoğu gerçek mağazadan ayrı durur. Adres yazılamaz, bu yüzden açık panelde kimsenin bilgisi görünmez.
 - Hesabını silersen sepetin, favorilerin, yorumların ve sohbetin silinir; siparişlerindeki ad, e-posta ve adres kaldırılır.
 
 ## Geliştirme

@@ -34,6 +34,17 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed -- --campaign
 Katalog 60 saniye boyunca Vercel'in önbelleğinden gelir; ziyaretçi sayısı Firestore okumasını artırmaz. Site, içerik
 güvenliği başlıklarıyla (CSP) yayınlanır.
 
+## Deneme mağazası
+| Parça | Nasıl çalışır |
+| --- | --- |
+| Hesap | `/api/demo` bir günlük kimlik verir (`demo-2026-01-05-…`). Aynı ziyaretçi günde 10 kez açabilir |
+| Sipariş ve stok | `demoOrders` ve `demo/shop` içinde durur; gerçek sipariş ve stok değişmez. Kurallar iki türde de aynıdır ([`server/orders.js`](../server/orders.js)) |
+| İlerleme | Adımların saati bellidir ([`shared/demo.js`](../shared/demo.js)). Siparişi gören sayfa vakti gelince sunucuya haber verir |
+| Örnek veri | Panelin geçmiş siparişleri veritabanında durmaz, günün tarihinden üretilir ([`src/lib/sampleShop.js`](../src/lib/sampleShop.js)) |
+| Temizlik | Vercel her gece `/api/cleanup` adresini çağırır, önceki günün kayıtları silinir |
+
+Yeni bir sayfa eklersen adresini `vercel.json` içine de yaz; tanınmayan adres 404 döner (testler bunu denetler).
+
 ## Kendi Firebase projenle yayınlama
 1. Firebase'de proje aç; **Authentication → E-posta/Şifre** ve **Firestore**'u etkinleştir.
 2. `.env.example` içindeki değerleri `.env`'e ve Vercel'in ortam değişkenlerine gir.

@@ -17,6 +17,7 @@ const Cart = lazy(() => import("./pages/shop/Cart"));
 const Checkout = lazy(() => import("./pages/shop/Checkout"));
 const Favorites = lazy(() => import("./pages/shop/Favorites"));
 const Login = lazy(() => import("./pages/account/Login"));
+const DemoPanel = lazy(() => import("./pages/demo/Panel"));
 const Orders = lazy(() => import("./pages/account/Orders"));
 const Privacy = lazy(() => import("./pages/info/Privacy"));
 const ProductDetail = lazy(() => import("./pages/shop/ProductDetail"));
@@ -50,6 +51,7 @@ export default function App() {
                         <Route path="support" element={<Support />} />
                         <Route path="privacy" element={<Privacy />} />
                         <Route path="terms" element={<Terms />} />
+                        <Route path="panel/:tab?" element={<DemoPanel />} />
                         <Route path="login" element={<Login />} />
                         <Route path="register" element={<Register />} />
                         <Route path="reset-password" element={<ResetPassword />} />
