@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, HeartIcon as HeartOutline, ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { CheckBadgeIcon, HeartIcon as HeartSolid, StarIcon } from "@heroicons/react/24/solid";
-import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
-import { useCallback, useEffect, useState } from "react";
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { BONUS_RATE, FREE_SHIPPING_FROM } from "../../../shared/pricing";
@@ -83,24 +83,31 @@ function ReviewForm({ productId, own, onSaved }) {
 
 function Reviews({ product }) {
   const { user, verified, isAdmin } = useAuth();
+  const uid = user?.uid;
   const { pathname } = useLocation();
-  const [state, setState] = useState({ status: "loading", items: [] });
+  const [state, setState] = useState({ status: "loading", uid, items: [], own: null });
+  const latest = useRef(0);
 
   const load = useCallback(async () => {
+    const turn = ++latest.current;
+    const show = (next) => turn === latest.current && setState({ uid, ...next });
+    const toReview = (item) => ({ id: item.id, ...item.data() });
     try {
-      const snapshot = await getDocs(
-        query(collection(db, "reviews"), where("productId", "==", product.id), orderBy("createdAt", "desc"), limit(REVIEW_LIMIT)),
-      );
-      setState({ status: "ready", items: snapshot.docs.map((item) => ({ id: item.id, ...item.data() })) });
+      // Kendi yorumu ilk sayfaya sığmayacak kadar eski olabilir; ayrıca okunur ve en üstte durur.
+      const [snapshot, mine] = await Promise.all([
+        getDocs(query(collection(db, "reviews"), where("productId", "==", product.id), orderBy("createdAt", "desc"), limit(REVIEW_LIMIT))),
+        uid ? getDoc(doc(db, "reviews", `${product.id}_${uid}`)) : null,
+      ]);
+      const own = mine?.exists() ? toReview(mine) : null;
+      const others = snapshot.docs.map(toReview).filter((review) => review.id !== own?.id);
+      show({ status: "ready", items: own ? [own, ...others] : others, own });
     } catch (error) {
       console.error(error);
-      setState({ status: "error", items: [] });
+      show({ status: "error", items: [], own: null });
     }
-  }, [product.id]);
+  }, [product.id, uid]);
 
   useEffect(() => {
-    // Durum yalnız ağ yanıtı gelince değişir.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
@@ -114,7 +121,7 @@ function Reviews({ product }) {
     }
   };
 
-  const own = state.items.find((review) => review.userId === user?.uid);
+  const { own } = state;
   return (
     <section className="mt-16 grid gap-8 lg:grid-cols-[2fr_3fr]">
       <div className="space-y-4">
@@ -122,7 +129,7 @@ function Reviews({ product }) {
         {user && !verified ? (
           <VerifyEmail>Yorum yazmak için gerekir.</VerifyEmail>
         ) : user ? (
-          state.status !== "loading" && <ReviewForm key={own?.id ?? "yeni"} productId={product.id} own={own} onSaved={load} />
+          state.status !== "loading" && state.uid === uid && <ReviewForm key={own?.id ?? "yeni"} productId={product.id} own={own} onSaved={load} />
         ) : (
           <p className="muted text-sm">
             Yorum yazmak için <Link to={`/login?next=${encodeURIComponent(pathname)}`} className="font-bold text-indigo-600 underline dark:text-indigo-400">giriş yap</Link>.
@@ -150,7 +157,7 @@ function Reviews({ product }) {
                 <Stars value={review.rating} />
               </div>
               <p className="mt-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-gray-700 dark:text-gray-300">{review.comment}</p>
-              {(isAdmin || review.userId === user?.uid) && (
+              {(isAdmin || review.userId === uid) && (
                 <button type="button" onClick={() => remove(review)} className="mt-3 text-sm font-semibold text-red-600 hover:underline dark:text-red-400">Sil</button>
               )}
             </li>

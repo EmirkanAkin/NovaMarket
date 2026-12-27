@@ -36,6 +36,17 @@ describe("sipariş", () => {
     expect((await read("users/ada")).walletBalance).toBe(0);
   });
 
+  it("tükenen ürün sepette kalır, alınan ve silinmiş ürün çıkar", async () => {
+    await db.doc("products/kablo-001").update({ stock: 0 });
+    await db.doc("carts/ada").set({ items: { "laptop-01": 1, "kablo-001": 2, "silinmis-01": 1 } });
+    const body = cart([{ id: "laptop-01", quantity: 1 }]);
+    await createOrder(db, ada, body);
+    expect(await read("carts/ada")).toEqual({ items: { "kablo-001": 2 } });
+    // Aynı istek yinelenirse sepete dokunulmaz.
+    expect((await createOrder(db, ada, body)).repeated).toBe(true);
+    expect(await read("carts/ada")).toEqual({ items: { "kablo-001": 2 } });
+  });
+
   it("aynı istek iki kez gelirse tek sipariş oluşur", async () => {
     const body = cart([{ id: "laptop-01", quantity: 1 }]);
     const [first, second] = await Promise.all([createOrder(db, ada, body), createOrder(db, ada, body)]);
@@ -78,6 +89,14 @@ describe("sipariş", () => {
     await db.doc("users/ada").set({ orderDay: "2026-01-05", orderCount: DAILY_ORDER_LIMIT });
     await expect(createOrder(db, ada, cart([{ id: "laptop-01", quantity: 1 }]), now)).rejects.toMatchObject({ code: "daily_limit" });
     await createOrder(db, ada, cart([{ id: "laptop-01", quantity: 1 }]), now + 86_400_000);
+  });
+
+  it("sipariş günü Türkiye saatiyle gece yarısı değişir", async () => {
+    const midnight = Date.UTC(2026, 0, 5, 21);
+    await db.doc("users/ada").set({ orderDay: "2026-01-05", orderCount: DAILY_ORDER_LIMIT });
+    await expect(createOrder(db, ada, cart([{ id: "laptop-01", quantity: 1 }]), midnight - 1)).rejects.toMatchObject({ code: "daily_limit" });
+    await createOrder(db, ada, cart([{ id: "laptop-01", quantity: 1 }]), midnight);
+    expect(await read("users/ada")).toMatchObject({ orderDay: "2026-01-06", orderCount: 1 });
   });
 
   it("kampanyayı uygular", async () => {

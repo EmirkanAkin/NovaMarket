@@ -6,6 +6,8 @@ import { toCampaign, toProduct } from "./catalog.js";
 import { ApiError, requireVerified } from "./errors.js";
 
 export const DAILY_ORDER_LIMIT = 10;
+// Türkiye yıl boyu UTC+3; sipariş hakkı gece yarısı Türkiye saatiyle yenilenir.
+const TURKEY_OFFSET = 3 * 3_600_000;
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 function readLines(input) {
@@ -21,6 +23,15 @@ function readLines(input) {
     lines.set(id, quantity);
   }
   return lines;
+}
+
+/** Siparişten sonra sepette kalanlar: tükendiği için alınamayan ürünler. Silinmiş ürünler ayıklanır. */
+async function readLeftover(db, tx, cartRef, lines) {
+  const saved = (await tx.get(cartRef)).get("items") ?? {};
+  const ids = Object.keys(saved).filter((id) => ID.test(id) && !lines.has(id));
+  if (ids.length === 0) return {};
+  const products = await tx.getAll(...ids.map((id) => db.doc(`products/${id}`)));
+  return Object.fromEntries(products.filter((product) => product.exists).map(({ id }) => [id, saved[id]]));
 }
 
 /**
@@ -40,7 +51,7 @@ export async function createOrder(db, user, body, now = Date.now()) {
   const userRef = db.doc(`users/${user.uid}`);
   const cartRef = db.doc(`carts/${user.uid}`);
   const productRefs = [...lines.keys()].map((id) => db.doc(`products/${id}`));
-  const day = new Date(now).toISOString().slice(0, 10);
+  const day = new Date(now + TURKEY_OFFSET).toISOString().slice(0, 10);
 
   return db.runTransaction(async (tx) => {
     const [order, account, campaignDoc, ...productDocs] = await tx.getAll(
@@ -73,6 +84,7 @@ export async function createOrder(db, user, body, now = Date.now()) {
       throw new ApiError(409, "price_changed", "Fiyatlar güncellendi. Yeni tutarı kontrol edip yeniden onayla.", { total: result.total });
     }
 
+    const leftover = await readLeftover(db, tx, cartRef, lines);
     const at = Timestamp.fromMillis(now);
     tx.create(orderRef, {
       userId: user.uid,
@@ -102,7 +114,8 @@ export async function createOrder(db, user, body, now = Date.now()) {
       orderDay: day,
       orderCount: placed + 1,
     }, { merge: true });
-    tx.delete(cartRef);
+    if (Object.keys(leftover).length > 0) tx.set(cartRef, { items: leftover });
+    else tx.delete(cartRef);
     return { id: orderRef.id, total: result.total, repeated: false };
   });
 }
