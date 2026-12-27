@@ -69,4 +69,4 @@ npm test                            # testler
 [MIT](LICENSE) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin)
 
 Ürün fotoğrafları Unsplash, Wikimedia Commons ve Flickr'dan. Commons ve Flickr fotoğraflarının sahipleri ve lisansları
-[photoCredits.json](src/data/photoCredits.json) dosyasında ve ürün sayfasında yazar.
+[photoCredits.json](data/photoCredits.json) dosyasında ve ürün sayfasında yazar.

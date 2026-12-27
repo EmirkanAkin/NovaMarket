@@ -25,10 +25,11 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed -- --campaign
 ## Kodun haritası
 | Bölüm | Görevi |
 | --- | --- |
-| [`src`](../src) | React 19 arayüzü (Vite 8, Tailwind CSS 4) |
+| [`src`](../src) | React 19 arayüzü (Vite 8, Tailwind CSS 4). Sayfalar ve parçalar konularına göre klasörlenir: `shop`, `order`, `account`, `admin`… |
+| [`data`](../data) | Ürün listesi ve fotoğraf lisansları |
 | [`api`](../api) ve [`server`](../server) | Vercel işlevleri: katalog, sipariş, yorum, hesap silme |
 | [`shared`](../shared) | Arayüzün ve sunucunun ortak kullandığı fiyat, durum ve adres kuralları |
-| [`firestore.rules`](../firestore.rules) | Tarayıcıdan yapılan her okuma ve yazmanın sınırı |
+| [`firebase`](../firebase) | Tarayıcıdan yapılan her okuma ve yazmanın sınırı |
 
 Katalog 60 saniye boyunca Vercel'in önbelleğinden gelir; ziyaretçi sayısı Firestore okumasını artırmaz. Site, içerik
 güvenliği başlıklarıyla (CSP) yayınlanır.

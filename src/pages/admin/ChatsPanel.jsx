@@ -3,8 +3,8 @@ import {
 } from "firebase/firestore";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import FormError from "../../components/FormError";
-import Spinner from "../../components/Spinner";
+import FormError from "../../components/ui/FormError";
+import Spinner from "../../components/ui/Spinner";
 import { db } from "../../firebase/firestore";
 import { formatTime } from "../../lib/format";
 

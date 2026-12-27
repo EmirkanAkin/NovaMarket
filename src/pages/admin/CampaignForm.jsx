@@ -2,9 +2,9 @@ import { doc, getDoc, setDoc, Timestamp } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { CATEGORIES } from "../../../shared/validation";
-import FormError from "../../components/FormError";
-import FormField from "../../components/FormField";
-import Spinner from "../../components/Spinner";
+import FormError from "../../components/ui/FormError";
+import FormField from "../../components/ui/FormField";
+import Spinner from "../../components/ui/Spinner";
 import { db } from "../../firebase/firestore";
 
 const EMPTY = { active: false, title: "", description: "", percent: "10", category: "", endsAt: "" };

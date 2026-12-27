@@ -2,9 +2,9 @@ import { collection, getAggregateFromServer, limit, onSnapshot, orderBy, query, 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { nextStatuses, STATUS_LABELS } from "../../../shared/orders";
-import FormError from "../../components/FormError";
-import Spinner from "../../components/Spinner";
-import StatusBadge from "../../components/StatusBadge";
+import FormError from "../../components/ui/FormError";
+import Spinner from "../../components/ui/Spinner";
+import StatusBadge from "../../components/order/StatusBadge";
 import { db } from "../../firebase/firestore";
 import { request } from "../../lib/api";
 import { formatMoney, formatTime, orderCode } from "../../lib/format";

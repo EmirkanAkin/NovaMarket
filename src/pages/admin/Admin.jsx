@@ -1,5 +1,5 @@
 import { Navigate, NavLink, useParams } from "react-router-dom";
-import { useTitle } from "../../hooks/useTitle";
+import { useTitle } from "../../lib/useTitle";
 import CampaignForm from "./CampaignForm";
 import ChatsPanel from "./ChatsPanel";
 import OrdersPanel from "./OrdersPanel";

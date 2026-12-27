@@ -13,7 +13,7 @@ const product = { name: "Kablo", category: "Aksesuar", price: 100, stock: 3, ima
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: "demo-novamarket-rules",
-    firestore: { rules: readFileSync("firestore.rules", "utf8") },
+    firestore: { rules: readFileSync("firebase/firestore.rules", "utf8") },
   });
 });
 afterAll(() => env.cleanup());

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import catalog from "../../data/products.json";
-import photoCredits from "../../src/data/photoCredits.json";
+import photoCredits from "../../data/photoCredits.json";
 import { nextStatuses } from "../../shared/orders.js";
 import { CATEGORIES, checkAddress } from "../../shared/validation.js";
 

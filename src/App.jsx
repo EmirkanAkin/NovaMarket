@@ -2,29 +2,29 @@ import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 import { lazy } from "react";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Layout from "./components/Layout";
-import RequireAuth from "./components/RequireAuth";
+import Layout from "./components/layout/Layout";
+import RequireAuth from "./components/auth/RequireAuth";
 import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import { CatalogProvider } from "./contexts/CatalogContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { WishlistProvider } from "./contexts/WishlistContext";
-import Home from "./pages/Home";
-import NotFound from "./pages/NotFound";
+import Home from "./pages/shop/Home";
+import NotFound from "./pages/info/NotFound";
 
 const Admin = lazy(() => import("./pages/admin/Admin"));
-const Cart = lazy(() => import("./pages/Cart"));
-const Checkout = lazy(() => import("./pages/Checkout"));
-const Favorites = lazy(() => import("./pages/Favorites"));
-const Login = lazy(() => import("./pages/Login"));
-const Orders = lazy(() => import("./pages/Orders"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Register = lazy(() => import("./pages/Register"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const Support = lazy(() => import("./pages/Support"));
-const Terms = lazy(() => import("./pages/Terms"));
+const Cart = lazy(() => import("./pages/shop/Cart"));
+const Checkout = lazy(() => import("./pages/shop/Checkout"));
+const Favorites = lazy(() => import("./pages/shop/Favorites"));
+const Login = lazy(() => import("./pages/account/Login"));
+const Orders = lazy(() => import("./pages/account/Orders"));
+const Privacy = lazy(() => import("./pages/info/Privacy"));
+const ProductDetail = lazy(() => import("./pages/shop/ProductDetail"));
+const Profile = lazy(() => import("./pages/account/Profile"));
+const Register = lazy(() => import("./pages/account/Register"));
+const ResetPassword = lazy(() => import("./pages/account/ResetPassword"));
+const Support = lazy(() => import("./pages/info/Support"));
+const Terms = lazy(() => import("./pages/info/Terms"));
 
 const toastOptions = {
   style: { borderRadius: "16px", background: "#111827", color: "#fff", fontWeight: 600, fontSize: "14px" },
