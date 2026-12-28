@@ -9,7 +9,7 @@
 [![Canlı site](https://img.shields.io/badge/canl%C4%B1%20site-nova--market--jet.vercel.app-4f39f6?logo=vercel&logoColor=white)](https://nova-market-jet.vercel.app)
 [![Testler](https://github.com/EmirkanAkin/NovaMarket/actions/workflows/ci.yml/badge.svg)](https://github.com/EmirkanAkin/NovaMarket/actions/workflows/ci.yml)
 
-<img src="docs/media/home.webp" width="860" alt="NovaMarket ana sayfası: kampanya, arama ve ürünler">
+<img src="docs/media/home.webp" width="860" alt="NovaMarket ana sayfası: kampanya, deneme hesabı, arama ve ürünler">
 
 **[Siteyi aç](https://nova-market-jet.vercel.app)**
 
@@ -70,7 +70,7 @@ npm test                            # testler
 Örnek ürünler, kodun haritası ve kendi Firebase projenle yayınlama: [docs/GELISTIRME.md](docs/GELISTIRME.md)
 
 ## Lisans
-[MIT](LICENSE) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin)
+[MIT](LICENSE) · [Değişiklikler](CHANGELOG.md) · Yazar: [EmirkanAkin](https://github.com/EmirkanAkin)
 
 Ürün fotoğrafları Unsplash, Wikimedia Commons ve Flickr'dan. Commons ve Flickr fotoğraflarının sahipleri ve lisansları
 [photoCredits.json](data/photoCredits.json) dosyasında ve ürün sayfasında yazar.
